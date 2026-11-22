@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AM monogram"><rect width="64" height="64" rx="15" fill="#0a0a0a"/><path d="M10 43 23 19h5l13 24h-6l-3-6H19l-3 6Zm11-11h9l-4.5-8.7Z" fill="#f2f2f2"/><path d="M42 43V19h5l8 14 4-7v11l-4 7-8-14v13Z" fill="#b0b0b0"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="13" fill="#090d13"/>
+  <path d="M10 44V27c0-8 5-12 12-12 5 0 9 3 11 7 2-4 6-7 12-7 7 0 11 5 11 12v17h-8V28c0-4-2-6-5-6-4 0-6 3-6 7v15h-8V29c0-5-3-7-7-7s-6 3-6 7v15z" fill="#e8eef1"/>
+  <circle cx="54" cy="51" r="5" fill="#b5f36d"/>
+</svg>
