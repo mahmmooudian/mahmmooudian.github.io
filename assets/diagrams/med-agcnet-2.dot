@@ -1,0 +1,36 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"x" [label="X · B×C×H×W", shape=box, fillcolor="#eef3f1", color="#648479"];
+"local" [label="DWConv 3×3 · BN · GELU", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"large" [label="DWConv k×k · BN · GELU", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"mask" [label="1×1 attention mask → spatial\nsoftmax", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"ctx" [label="Weighted spatial context · B×C×1×1", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"transform" [label="1×1 → LayerNorm → GELU → 1×1 →\nsigmoid", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"global" [label="X × context channel weights", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"gapp" [label="GAP(X) · 1×1 · GELU · 1×1", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"gates" [label="Independent sigmoid gates ·\nbranch_count × C", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"sum" [label="Weighted sum of branches", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"point" [label="1×1 pointwise · BN · GELU", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"add" [label="Add original residual X", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"norm" [label="BatchNorm → output", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"x" -> "local" [label="", style=solid];
+"x" -> "large" [label="", style=solid];
+"x" -> "mask" [label="", style=solid];
+"x" -> "ctx" [label="", style=solid];
+"mask" -> "ctx" [label="", style=solid];
+"ctx" -> "transform" [label="", style=solid];
+"transform" -> "global" [label="", style=solid];
+"x" -> "global" [label="", style=solid];
+"x" -> "gapp" [label="", style=solid];
+"gapp" -> "gates" [label="", style=solid];
+"local" -> "sum" [label="", style=solid];
+"large" -> "sum" [label="", style=solid];
+"global" -> "sum" [label="", style=solid];
+"gates" -> "sum" [label="", style=solid];
+"sum" -> "point" [label="", style=solid];
+"point" -> "add" [label="", style=solid];
+"x" -> "add" [label="Residual", style=solid];
+"add" -> "norm" [label="", style=solid];
+}

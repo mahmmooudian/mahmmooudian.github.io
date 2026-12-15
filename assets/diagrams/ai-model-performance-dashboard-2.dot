@@ -1,0 +1,23 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"model" [label="DimModel · PK ModelID · one\nrow/model", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"date" [label="DimDate · PK Date · one row/day", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"perf" [label="FactModelPerformance ·\nPerformanceID · model/day", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"pred" [label="FactPredictions · PredictionID ·\nprediction event", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"train" [label="FactTrainingRuns · TrainingRunID ·\ntraining run", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"alerts" [label="FactAlerts · AlertID · alert event", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"metric" [label="Grain-aware DAX aggregation", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"report" [label="Filtered reports · no cross-fact\ndouble counting", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"model" -> "perf" [label="ModelID", style=solid];
+"model" -> "pred" [label="ModelID", style=solid];
+"model" -> "train" [label="ModelID", style=solid];
+"model" -> "alerts" [label="ModelID", style=solid];
+"date" -> "perf" [label="Date", style=solid];
+"perf" -> "metric" [label="", style=solid];
+"pred" -> "metric" [label="", style=solid];
+"train" -> "metric" [label="", style=solid];
+"alerts" -> "metric" [label="", style=solid];
+"metric" -> "report" [label="", style=solid];
+}

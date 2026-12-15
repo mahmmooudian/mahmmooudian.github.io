@@ -1,0 +1,33 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"query" [label="Search inputs", shape=box, fillcolor="#eef3f1", color="#648479"];
+"feeds" [label="Public source adapters", shape=box, fillcolor="#f6e8f1", color="#916078"];
+"norm" [label="Normalized job listings", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"group" [label="Deduplicate / group geographic\nvariants", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"candidate" [label="Reviewed candidate evidence", shape=box, fillcolor="#eef3f1", color="#648479"];
+"rank" [label="Explainable deterministic\nrelevance + flags", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"intel" [label="Freshness / metadata / filters", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"show" [label="Recommendations dashboard", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"choice" [label="Human selects opportunity", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"save" [label="Saved opportunities + activity", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"watch" [label="Manual saved-search comparison /\nseen set", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"draft" [label="Evidence-aware deterministic\ndrafts", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"human" [label="Review, edit and apply manually", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"query" -> "feeds" [label="", style=solid];
+"feeds" -> "norm" [label="", style=solid];
+"norm" -> "group" [label="", style=solid];
+"group" -> "rank" [label="", style=solid];
+"candidate" -> "rank" [label="", style=solid];
+"rank" -> "intel" [label="", style=solid];
+"intel" -> "show" [label="", style=solid];
+"show" -> "choice" [label="", style=solid];
+"choice" -> "save" [label="Save", style=solid];
+"choice" -> "draft" [label="Prepare", style=solid];
+"candidate" -> "draft" [label="", style=solid];
+"draft" -> "human" [label="", style=solid];
+"query" -> "watch" [label="User-triggered", style=solid];
+"norm" -> "watch" [label="Seen URLs", style=solid];
+"watch" -> "show" [label="Comparison", style=solid];
+}

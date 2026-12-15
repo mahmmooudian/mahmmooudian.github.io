@@ -1,0 +1,34 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"files" [label="Corpus discovery + duplicate\nfilename check", shape=box, fillcolor="#eef3f1", color="#648479"];
+"detect" [label="Content-based format detection", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"pdf" [label="PDF parser", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"docx" [label="DOCX parser", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"txt" [label="TXT parser", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"xls" [label="HTML parser (including HTML named\n.xls)", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"parsed" [label="ParsedDocument: text, blocks,\ncells, metadata", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"normalize" [label="Persian normalization + source\nalignment", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"entity" [label="Scalar / named / contextual\nentities", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"rel" [label="Evidence-backed relationships", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"raw" [label="Raw per-document JSON", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"manifest" [label="Corpus manifest", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"errors" [label="Diagnostics / explicit failures", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"files" -> "detect" [label="", style=solid];
+"detect" -> "pdf" [label="", style=solid];
+"detect" -> "docx" [label="", style=solid];
+"detect" -> "txt" [label="", style=solid];
+"detect" -> "xls" [label="", style=solid];
+"detect" -> "errors" [label="Unsupported · e.g. binary XLS / XLSX", style=solid];
+"pdf" -> "parsed" [label="", style=solid];
+"docx" -> "parsed" [label="", style=solid];
+"txt" -> "parsed" [label="", style=solid];
+"xls" -> "parsed" [label="", style=solid];
+"parsed" -> "normalize" [label="", style=solid];
+"normalize" -> "entity" [label="", style=solid];
+"entity" -> "rel" [label="", style=solid];
+"entity" -> "raw" [label="", style=solid];
+"rel" -> "raw" [label="", style=solid];
+"raw" -> "manifest" [label="", style=solid];
+}

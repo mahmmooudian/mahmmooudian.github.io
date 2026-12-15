@@ -1,0 +1,37 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"browser" [label="Same-origin browser dashboard", shape=box, fillcolor="#eef3f1", color="#648479"];
+"security" [label="Loopback host / origin middleware", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"api" [label="FastAPI routes + Pydantic\ncontracts", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"parse" [label="Local PDF / DOCX parsing", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"consent" [label="Explicit resume-analysis consent", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"llm" [label="Configured external LLM provider", shape=box, fillcolor="#f6e8f1", color="#916078"];
+"evidence" [label="Validate profile against resume\nevidence", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"profile" [label="Candidate profile for user review", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"discover" [label="Multi-source job discovery", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"feeds" [label="Public job feeds · query only", shape=box, fillcolor="#f6e8f1", color="#916078"];
+"store" [label="Opportunity / activity /\nsaved-search services", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"db" [label="Local SQLite", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"draft" [label="Deterministic draft preparation", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"review" [label="User edits / manual application", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"browser" -> "security" [label="", style=solid];
+"security" -> "api" [label="Allowed", style=solid];
+"api" -> "parse" [label="", style=solid];
+"parse" -> "consent" [label="", style=solid];
+"consent" -> "llm" [label="Consent only", style=solid];
+"llm" -> "evidence" [label="", style=solid];
+"parse" -> "evidence" [label="Local evidence", style=solid];
+"evidence" -> "profile" [label="", style=solid];
+"api" -> "discover" [label="", style=solid];
+"discover" -> "feeds" [label="Search terms", style=solid];
+"feeds" -> "discover" [label="Public listings", style=solid];
+"discover" -> "browser" [label="", style=solid];
+"api" -> "store" [label="", style=solid];
+"store" -> "db" [label="", style=solid];
+"db" -> "store" [label="", style=solid];
+"profile" -> "draft" [label="", style=solid];
+"api" -> "draft" [label="Selected job", style=solid];
+"draft" -> "review" [label="", style=solid];
+}

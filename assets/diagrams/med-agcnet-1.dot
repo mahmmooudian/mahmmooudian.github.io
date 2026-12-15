@@ -1,0 +1,30 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"x" [label="Image tensor · configured input", shape=box, fillcolor="#eef3f1", color="#648479"];
+"stem" [label="7×7 Conv-BN-GELU · stride 2", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"pool" [label="3×3 MaxPool · stride 2", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"s1" [label="Stage 1 · C32 · 1 AGCB · k7", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"t1" [label="3×3 stride-2 transition · C64", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"s2" [label="Stage 2 · C64 · 2 AGCB · k7", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"t2" [label="3×3 stride-2 transition · C128", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"s3" [label="Stage 3 · C128 · 2 AGCB · k9", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"t3" [label="3×3 stride-2 transition · C256", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"s4" [label="Stage 4 · C256 · 1 AGCB · k9", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"gap" [label="Global average pool → flatten", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"head" [label="LayerNorm · dropout 0.2 · Linear", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"logits" [label="Class logits", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"x" -> "stem" [label="", style=solid];
+"stem" -> "pool" [label="", style=solid];
+"pool" -> "s1" [label="", style=solid];
+"s1" -> "t1" [label="", style=solid];
+"t1" -> "s2" [label="", style=solid];
+"s2" -> "t2" [label="", style=solid];
+"t2" -> "s3" [label="", style=solid];
+"s3" -> "t3" [label="", style=solid];
+"t3" -> "s4" [label="", style=solid];
+"s4" -> "gap" [label="", style=solid];
+"gap" -> "head" [label="", style=solid];
+"head" -> "logits" [label="", style=solid];
+}

@@ -1,0 +1,33 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"x" [label="B×1×64×64 image tensor", shape=box, fillcolor="#eef3f1", color="#648479"];
+"stem" [label="7×7 stride-2 Conv-BN-GELU →\n32×32×32", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"s1" [label="AGCB 1 · 32×32×32 · k7", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"t1" [label="3×3 stride-2 transition", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"s2" [label="AGCB 2 · 64×16×16 · k7", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"t2" [label="3×3 stride-2 transition", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"s3" [label="AGCB 3 · 128×8×8 · k9", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"t3" [label="3×3 stride-2 transition", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"s4" [label="AGCB 4 · 256×4×4 · k9", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"pool" [label="Global average pooling → 256×1×1", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"head" [label="Flatten · dropout 0.2 · Linear\n256→2", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"logits" [label="B×2 class logits", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"weights" [label="Optional per-stage fusion weights", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"x" -> "stem" [label="", style=solid];
+"stem" -> "s1" [label="", style=solid];
+"s1" -> "t1" [label="", style=solid];
+"t1" -> "s2" [label="", style=solid];
+"s2" -> "t2" [label="", style=solid];
+"t2" -> "s3" [label="", style=solid];
+"s3" -> "t3" [label="", style=solid];
+"t3" -> "s4" [label="", style=solid];
+"s4" -> "pool" [label="", style=solid];
+"pool" -> "head" [label="", style=solid];
+"head" -> "logits" [label="", style=solid];
+"s1" -> "weights" [label="Inspection", style=dashed];
+"s2" -> "weights" [label="", style=dashed];
+"s3" -> "weights" [label="", style=dashed];
+"s4" -> "weights" [label="", style=dashed];
+}

@@ -1,0 +1,345 @@
+[
+  {
+    "slug": "adaptive-document-intelligence-rag",
+    "name": "Adaptive Document Intelligence RAG",
+    "category": "AI Systems",
+    "label": "Retrieval & grounded generation",
+    "summary": "Hybrid multilingual document retrieval, adaptive evidence allocation and citation-grounded generation.",
+    "stack": [
+      "Python",
+      "BM25",
+      "Sentence Transformers",
+      "Cross-Encoder",
+      "Groq"
+    ],
+    "metric": "4.164 s",
+    "metricLabel": "Recorded reference query latency",
+    "context": "A single documented run on a 14-page PDF with 25 chunks; not a throughput benchmark.",
+    "problem": "Answer questions across heterogeneous documents while retaining source evidence, rather than relying on a model’s internal knowledge.",
+    "decisions": [
+      "Page-aware document chunking and source mapping preserve citations.",
+      "Dense and lexical retrieval are combined through normalized weighted scoring.",
+      "Reranking and evidence filtering precede generation; the hosted language model is not the retrieval authority."
+    ],
+    "evidence": [
+      [
+        "Reference document",
+        "14 pages / 25 chunks"
+      ],
+      [
+        "Reference query latency",
+        "4.164 s"
+      ],
+      [
+        "Cross-encoder reranking",
+        "2.523 s"
+      ],
+      [
+        "Total tokens",
+        "1,429"
+      ]
+    ],
+    "limits": "A single development run does not establish general retrieval quality or latency. Hosted LLM inference is an external dependency.",
+    "source": "https://github.com/mahmmooudian/adaptive-document-intelligence-rag"
+  },
+  {
+    "slug": "controlled-order-agent",
+    "name": "Controlled Order Agent",
+    "category": "AI Systems",
+    "label": "Governed agentic execution",
+    "summary": "A policy-controlled, tool-using agent with independent authorization, human approval and replay protection.",
+    "stack": [
+      "Python",
+      "FastAPI",
+      "SQLite",
+      "PySide6",
+      "RBAC"
+    ],
+    "metric": "205",
+    "metricLabel": "Recorded regression tests passed",
+    "context": "Verified regression run documented December 14, 2026; deterministic evaluation separately passed 10/10 scenarios.",
+    "problem": "Enable AI-assisted order support without giving a planner unrestricted authority over consequential write operations.",
+    "decisions": [
+      "Separate planning from trusted policy enforcement and execution.",
+      "Bind approval to execution context; enforce idempotency and atomic approval consumption.",
+      "Use explicit read/write classification and bounded execution."
+    ],
+    "evidence": [
+      [
+        "Regression suite",
+        "205 passed"
+      ],
+      [
+        "Optional LLM tests",
+        "6 passed (separate)"
+      ],
+      [
+        "Deterministic scenarios",
+        "10 / 10"
+      ],
+      [
+        "Approval enforcement",
+        "100% in recorded scenarios"
+      ]
+    ],
+    "limits": "The reported scenario results cover the documented deterministic tests, not unrestricted agent behavior or a production certification.",
+    "source": "https://github.com/mahmmooudian/controlled-order-agent"
+  },
+  {
+    "slug": "persian-document-intelligence",
+    "name": "Persian Document Intelligence",
+    "category": "AI Systems",
+    "label": "Evidence-preserving NLP",
+    "summary": "Deterministic Persian extraction, cross-document entity resolution and relational intelligence.",
+    "stack": [
+      "Python",
+      "PyMuPDF",
+      "SQLite",
+      "Beautiful Soup",
+      "Streamlit"
+    ],
+    "metric": "359",
+    "metricLabel": "Recorded raw entity mentions",
+    "context": "20-document reference corpus; 19 successfully processed, one partial. Counts are not extraction precision or recall.",
+    "problem": "Convert heterogeneous Persian corporate documents into structured, traceable observations without destroying original evidence.",
+    "decisions": [
+      "Separate raw observations from resolved canonical identities.",
+      "Normalize Persian text with source-span mapping and deterministic identifiers.",
+      "Reconstruct SQLite from versioned raw artifacts rather than overwriting evidence."
+    ],
+    "evidence": [
+      [
+        "Reference corpus",
+        "20 documents"
+      ],
+      [
+        "Raw entities / relations",
+        "359 / 114"
+      ],
+      [
+        "Canonical entities / relations",
+        "66 / 56"
+      ],
+      [
+        "Historical local tests",
+        "120 passed"
+      ]
+    ],
+    "limits": "No OCR or independent corpus-wide precision/recall evaluation. Historical test results are not a guarantee of current CI success. Source material must be authorized.",
+    "source": "https://github.com/mahmmooudian/persian-document-intelligence"
+  },
+  {
+    "slug": "med-agcnet-v2",
+    "name": "Med-AGCNet V2",
+    "category": "Research & ML",
+    "label": "Interaction-aware context research",
+    "summary": "Interaction-aware adaptive fusion with controlled ablations, calibration analysis and statistical evaluation.",
+    "stack": [
+      "PyTorch",
+      "CNN",
+      "PneumoniaMNIST",
+      "Statistical evaluation"
+    ],
+    "metric": "92.63%",
+    "metricLabel": "Official test accuracy",
+    "context": "A13 model on the 624-sample official PneumoniaMNIST split. Research only, not clinical validation.",
+    "problem": "Investigate interactions between complementary spatial and contextual visual representations in a compact classification architecture.",
+    "decisions": [
+      "Model pairwise branch interactions before generating channel-wise fusion weights.",
+      "Select checkpoints and threshold using validation, then freeze before test evaluation.",
+      "Report ablations, calibration, efficiency and statistical limitations."
+    ],
+    "evidence": [
+      [
+        "Official test accuracy",
+        "92.6282%"
+      ],
+      [
+        "ROC-AUC",
+        "97.4589%"
+      ],
+      [
+        "Trainable parameters",
+        "571,286"
+      ],
+      [
+        "Mean CPU latency (batch=1)",
+        "7.55 ms (synthetic)"
+      ]
+    ],
+    "limits": "No ROC-AUC superiority survives multiple-comparison correction; simpler variants can perform comparably. Multi-seed and external validation are needed. Not intended for diagnosis.",
+    "source": "https://github.com/mahmmooudian/Med-AGCNet-V2"
+  },
+  {
+    "slug": "med-agcnet",
+    "name": "Med-AGCNet",
+    "category": "Research & ML",
+    "label": "Adaptive global context learning",
+    "summary": "A custom CNN combining local, large receptive-field and global representations using learned feature fusion.",
+    "stack": [
+      "PyTorch",
+      "CNN",
+      "Grad-CAM",
+      "PneumoniaMNIST"
+    ],
+    "metric": "0.9758",
+    "metricLabel": "Recorded test ROC-AUC",
+    "context": "Historical benchmark experiment on PneumoniaMNIST, not evidence of clinical diagnostic suitability.",
+    "problem": "Explore multi-scale and global context for image classification while enabling interpretable research evaluation.",
+    "decisions": [
+      "Combine complementary feature branches instead of relying on a single receptive field.",
+      "Evaluate classification thresholds and compare baselines and ablations.",
+      "Use Grad-CAM as an exploratory explanation, not proof of causal reasoning."
+    ],
+    "evidence": [
+      [
+        "Test accuracy",
+        "92.47%"
+      ],
+      [
+        "Balanced accuracy",
+        "90.98%"
+      ],
+      [
+        "Weighted F1",
+        "92.38%"
+      ],
+      [
+        "ROC-AUC",
+        "0.9758"
+      ]
+    ],
+    "limits": "Research experiment on a specific dataset and configuration; no clinical deployment or independent clinical validation.",
+    "source": "https://github.com/mahmmooudian/Med-AGCNet"
+  },
+  {
+    "slug": "water-network-ai-analyzer",
+    "name": "Water Network AI Analyzer",
+    "category": "Research & ML",
+    "label": "Industrial AI & optimization",
+    "summary": "Leakage-aware pressure prediction, surrogate PRV optimization, and independent hydraulic simulation.",
+    "stack": [
+      "Python",
+      "XGBoost",
+      "PSO",
+      "WNTR",
+      "EPANET",
+      "Tkinter"
+    ],
+    "metric": "0.9720",
+    "metricLabel": "Synthetic critical-pressure R²",
+    "context": "Verified CI smoke test using a synthetic dataset of 120 rows, not measured real-network performance.",
+    "problem": "Explore data-driven pressure prediction and candidate pressure-reducing-valve settings in water distribution networks.",
+    "decisions": [
+      "Split before fitting preprocessing to address leakage.",
+      "Use constrained surrogate-model objectives for PSO candidate search.",
+      "Keep WNTR/EPANET simulation separate from the surrogate optimization path."
+    ],
+    "evidence": [
+      [
+        "Synthetic observations",
+        "120"
+      ],
+      [
+        "Critical-pressure R²",
+        "0.9720"
+      ],
+      [
+        "Critical-pressure RMSE",
+        "0.7371"
+      ],
+      [
+        "Unit tests (recorded)",
+        "12 / 12"
+      ]
+    ],
+    "limits": "Synthetic smoke-test results are not operational network guarantees. Candidate settings require independent physical feasibility validation.",
+    "source": "https://github.com/mahmmooudian/water-network-ai-analyzer"
+  },
+  {
+    "slug": "careerpilot-ai",
+    "name": "CareerPilot AI",
+    "category": "Products & Data",
+    "label": "Explainable job intelligence",
+    "summary": "Local-first resume processing, explainable ranking, opportunity management and human-reviewed drafting.",
+    "stack": [
+      "Python",
+      "FastAPI",
+      "Pydantic",
+      "SQLite",
+      "HTTPX"
+    ],
+    "metric": "178",
+    "metricLabel": "Recorded tests per Python version",
+    "context": "Recorded CI results on Python 3.10 and 3.11; a TestClient deprecation warning was noted.",
+    "problem": "Organize job-search information and candidate evidence while retaining user control over external AI processing and final applications.",
+    "decisions": [
+      "Local-first state and explicit consent for external AI processing.",
+      "Deterministic ranking with an explainable candidate evidence layer.",
+      "No automatic submission mechanism; user retains final action authority."
+    ],
+    "evidence": [
+      [
+        "CI tests (Python 3.10)",
+        "178 passed"
+      ],
+      [
+        "CI tests (Python 3.11)",
+        "178 passed"
+      ],
+      [
+        "Documented API operations",
+        "21"
+      ],
+      [
+        "Local release",
+        "v1.0.0-local"
+      ]
+    ],
+    "limits": "Ranking quality is not independently established at production scale. The system does not automatically apply to jobs.",
+    "source": "https://github.com/mahmmooudian/careerpilot-ai"
+  },
+  {
+    "slug": "ai-model-performance-dashboard",
+    "name": "AI Model Performance Dashboard",
+    "category": "Products & Data",
+    "label": "MLOps analytics & BI",
+    "summary": "Power BI decision support for model performance metrics, prediction volume, latency, drift indicators and alerts.",
+    "stack": [
+      "Power BI",
+      "DAX",
+      "Power Query",
+      "Excel",
+      "Dimensional modeling"
+    ],
+    "metric": "1.13M",
+    "metricLabel": "Synthetic prediction records aggregate",
+    "context": "Rounded total of 1,128,696 predictions represented in the synthetic monitoring workbook; not live model inference.",
+    "problem": "Develop a consistent analytical view of model monitoring information through a prepared semantic model and a structured KPI layer.",
+    "decisions": [
+      "Organize source data in a dimensional analytical model.",
+      "Define DAX measures and distinguish aggregated daily accuracy from prediction-weighted accuracy.",
+      "Treat drift and latency values as source observations, not independently measured production events."
+    ],
+    "evidence": [
+      [
+        "Daily performance records",
+        "905"
+      ],
+      [
+        "Represented prediction count",
+        "1,128,696"
+      ],
+      [
+        "Mean daily accuracy",
+        "92.1777%"
+      ],
+      [
+        "Mean daily response time",
+        "150.7385 ms"
+      ]
+    ],
+    "limits": "All figures come from synthetic monitoring data. The report does not train models, execute live predictions or automate production interventions.",
+    "source": "https://github.com/mahmmooudian/ai-model-performance-dashboard"
+  }
+]

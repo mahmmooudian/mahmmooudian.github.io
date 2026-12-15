@@ -1,0 +1,33 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"start" [label="Authenticated run with trusted\nstate", shape=box, fillcolor="#eef3f1", color="#648479"];
+"read" [label="Validated lookup_order result", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"intent" [label="Proposed create_ticket with\narguments", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"policy" [label="Independent policy + structured\nvalidation", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"pending" [label="Persist pending approval / pause\nrun", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"human" [label="Human approval decision", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"recheck" [label="Revalidate exact context + runtime\nstate", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"consume" [label="Atomically consume approval", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"idem" [label="Idempotent ticket operation", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"ticket" [label="Persist / return ticket", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"stop" [label="Deny or fail closed · no WRITE", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"audit" [label="Persist state + audit trail", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"start" -> "read" [label="", style=solid];
+"read" -> "intent" [label="", style=solid];
+"intent" -> "policy" [label="", style=solid];
+"policy" -> "pending" [label="Approval required", style=solid];
+"policy" -> "stop" [label="Blocked", style=solid];
+"pending" -> "human" [label="", style=solid];
+"human" -> "recheck" [label="Approved", style=solid];
+"human" -> "stop" [label="Denied", style=solid];
+"recheck" -> "consume" [label="Valid", style=solid];
+"recheck" -> "stop" [label="Invalid", style=solid];
+"consume" -> "idem" [label="Consumed", style=solid];
+"consume" -> "stop" [label="Replay / invalid", style=solid];
+"idem" -> "ticket" [label="", style=solid];
+"ticket" -> "audit" [label="", style=solid];
+"stop" -> "audit" [label="", style=solid];
+"pending" -> "audit" [label="", style=solid];
+}
