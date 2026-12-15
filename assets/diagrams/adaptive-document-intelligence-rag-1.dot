@@ -1,0 +1,36 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"file" [label="PDF / DOCX / TXT", shape=box, fillcolor="#eef3f1", color="#648479"];
+"parse" [label="Format parser → text", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"clean" [label="Normalize text + chunk with\nprovenance", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"dense" [label="Sentence Transformer embeddings", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"sparse" [label="Unicode lexical tokenization", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"matrix" [label="Normalized dense matrix", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"bm25" [label="BM25 corpus index", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"query" [label="Natural language query", shape=box, fillcolor="#eef3f1", color="#648479"];
+"qv" [label="Normalized query embedding", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"qt" [label="Query tokens", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"ds" [label="Dense similarity scores", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"bs" [label="BM25 relevance scores", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"norm" [label="Independent min-max normalization", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"fusion" [label="Weighted fusion: dense 0.65 /\nlexical 0.35", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"top" [label="Ranked top-20 candidates", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"file" -> "parse" [label="", style=solid];
+"parse" -> "clean" [label="", style=solid];
+"clean" -> "dense" [label="", style=solid];
+"clean" -> "sparse" [label="", style=solid];
+"dense" -> "matrix" [label="", style=solid];
+"sparse" -> "bm25" [label="", style=solid];
+"query" -> "qv" [label="", style=solid];
+"query" -> "qt" [label="", style=solid];
+"qv" -> "ds" [label="", style=solid];
+"matrix" -> "ds" [label="", style=solid];
+"qt" -> "bs" [label="", style=solid];
+"bm25" -> "bs" [label="", style=solid];
+"ds" -> "norm" [label="", style=solid];
+"bs" -> "norm" [label="", style=solid];
+"norm" -> "fusion" [label="", style=solid];
+"fusion" -> "top" [label="", style=solid];
+}

@@ -1,0 +1,2865 @@
+{
+  "adaptive-document-intelligence-rag": [
+    {
+      "title": "Document initialization and hybrid retrieval",
+      "description": "Indexes are built once per document session; each query is scored separately against the same chunk corpus. Dense and sparse scores are normalized independently before weighted fusion.",
+      "sources": [
+        "docs/data-flow.md",
+        "docs/architecture.md",
+        "core/core/retriever.py",
+        "demo_turborag.py"
+      ],
+      "nodes": [
+        {
+          "id": "file",
+          "label": "PDF / DOCX / TXT",
+          "group": "Input"
+        },
+        {
+          "id": "parse",
+          "label": "Format parser → text",
+          "group": "Processing"
+        },
+        {
+          "id": "clean",
+          "label": "Normalize text + chunk with provenance",
+          "group": "Processing"
+        },
+        {
+          "id": "dense",
+          "label": "Sentence Transformer embeddings",
+          "group": "Processing"
+        },
+        {
+          "id": "sparse",
+          "label": "Unicode lexical tokenization",
+          "group": "Processing"
+        },
+        {
+          "id": "matrix",
+          "label": "Normalized dense matrix",
+          "group": "Storage"
+        },
+        {
+          "id": "bm25",
+          "label": "BM25 corpus index",
+          "group": "Storage"
+        },
+        {
+          "id": "query",
+          "label": "Natural language query",
+          "group": "Input"
+        },
+        {
+          "id": "qv",
+          "label": "Normalized query embedding",
+          "group": "Processing"
+        },
+        {
+          "id": "qt",
+          "label": "Query tokens",
+          "group": "Processing"
+        },
+        {
+          "id": "ds",
+          "label": "Dense similarity scores",
+          "group": "Processing"
+        },
+        {
+          "id": "bs",
+          "label": "BM25 relevance scores",
+          "group": "Processing"
+        },
+        {
+          "id": "norm",
+          "label": "Independent min-max normalization",
+          "group": "Processing"
+        },
+        {
+          "id": "fusion",
+          "label": "Weighted fusion: dense 0.65 / lexical 0.35",
+          "group": "Decision"
+        },
+        {
+          "id": "top",
+          "label": "Ranked top-20 candidates",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "file",
+          "to": "parse",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "parse",
+          "to": "clean",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "clean",
+          "to": "dense",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "clean",
+          "to": "sparse",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "dense",
+          "to": "matrix",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "sparse",
+          "to": "bm25",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "query",
+          "to": "qv",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "query",
+          "to": "qt",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "qv",
+          "to": "ds",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "matrix",
+          "to": "ds",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "qt",
+          "to": "bs",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "bm25",
+          "to": "bs",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "ds",
+          "to": "norm",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "bs",
+          "to": "norm",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "norm",
+          "to": "fusion",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "fusion",
+          "to": "top",
+          "label": "",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    },
+    {
+      "title": "Evidence selection and grounded answer generation",
+      "description": "Cross-encoder refinement and a query-dependent evidence budget precede the external generation boundary. Empty evidence is handled without generation; confidence is a heuristic, not a calibrated probability.",
+      "sources": [
+        "docs/data-flow.md",
+        "core/core/reranker.py",
+        "core/core/context_builder.py",
+        "llm/generator.py"
+      ],
+      "nodes": [
+        {
+          "id": "query",
+          "label": "Query",
+          "group": "Input"
+        },
+        {
+          "id": "top",
+          "label": "Top-20 retrieval candidates",
+          "group": "Input"
+        },
+        {
+          "id": "ce",
+          "label": "Cross-encoder rerank → top 10",
+          "group": "Processing"
+        },
+        {
+          "id": "gate",
+          "label": "Quality gate",
+          "group": "Decision"
+        },
+        {
+          "id": "dedup",
+          "label": "Jaccard redundancy removal",
+          "group": "Processing"
+        },
+        {
+          "id": "classify",
+          "label": "Query complexity classification",
+          "group": "Processing"
+        },
+        {
+          "id": "select",
+          "label": "Adaptive evidence budget / selection",
+          "group": "Decision"
+        },
+        {
+          "id": "context",
+          "label": "Context + source IDs",
+          "group": "Processing"
+        },
+        {
+          "id": "map",
+          "label": "Source metadata mapping",
+          "group": "Storage"
+        },
+        {
+          "id": "check",
+          "label": "Non-empty evidence?",
+          "group": "Decision"
+        },
+        {
+          "id": "empty",
+          "label": "Insufficient evidence response",
+          "group": "Output"
+        },
+        {
+          "id": "prompt",
+          "label": "Grounded prompt",
+          "group": "Processing"
+        },
+        {
+          "id": "groq",
+          "label": "Groq hosted chat completion",
+          "group": "External"
+        },
+        {
+          "id": "answer",
+          "label": "Answer text + usage / latency",
+          "group": "Output"
+        },
+        {
+          "id": "cite",
+          "label": "Resolve cited source IDs",
+          "group": "Processing"
+        },
+        {
+          "id": "conf",
+          "label": "Heuristic confidence",
+          "group": "Processing"
+        },
+        {
+          "id": "cli",
+          "label": "Answer, evidence, metrics → CLI",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "query",
+          "to": "ce",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "top",
+          "to": "ce",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "ce",
+          "to": "gate",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "gate",
+          "to": "dedup",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "query",
+          "to": "classify",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "classify",
+          "to": "select",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "dedup",
+          "to": "select",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "select",
+          "to": "context",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "context",
+          "to": "map",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "context",
+          "to": "check",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "check",
+          "to": "empty",
+          "label": "No",
+          "optional": false
+        },
+        {
+          "from": "check",
+          "to": "prompt",
+          "label": "Yes",
+          "optional": false
+        },
+        {
+          "from": "query",
+          "to": "prompt",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "prompt",
+          "to": "groq",
+          "label": "External request",
+          "optional": false
+        },
+        {
+          "from": "groq",
+          "to": "answer",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "empty",
+          "to": "answer",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "answer",
+          "to": "cite",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "map",
+          "to": "cite",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "cite",
+          "to": "conf",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "select",
+          "to": "conf",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "answer",
+          "to": "cli",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "cite",
+          "to": "cli",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "conf",
+          "to": "cli",
+          "label": "",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    }
+  ],
+  "controlled-order-agent": [
+    {
+      "title": "Runtime authority and component boundaries",
+      "description": "The GUI uses HTTP, not privileged tool access. Rule-based and optional LLM planners both propose structured decisions; the trusted runtime, policy and validation remain authoritative.",
+      "sources": [
+        "docs/architecture.md",
+        "docs/low-level-design.md",
+        "docs/security.md"
+      ],
+      "nodes": [
+        {
+          "id": "gui",
+          "label": "PySide6 desktop client",
+          "group": "Input"
+        },
+        {
+          "id": "http",
+          "label": "ControlledAgentApiClient",
+          "group": "Processing"
+        },
+        {
+          "id": "api",
+          "label": "FastAPI routes",
+          "group": "Processing"
+        },
+        {
+          "id": "auth",
+          "label": "Bearer auth + RBAC",
+          "group": "Decision"
+        },
+        {
+          "id": "run",
+          "label": "ControlledOrderAgent runtime",
+          "group": "Processing"
+        },
+        {
+          "id": "rule",
+          "label": "Default rule-based planner",
+          "group": "Processing"
+        },
+        {
+          "id": "llm",
+          "label": "Optional OpenAI planner",
+          "group": "External"
+        },
+        {
+          "id": "proposal",
+          "label": "Structured AgentDecision",
+          "group": "Processing"
+        },
+        {
+          "id": "policy",
+          "label": "Independent policy + state / budget checks",
+          "group": "Decision"
+        },
+        {
+          "id": "validate",
+          "label": "Tool and structured input validation",
+          "group": "Decision"
+        },
+        {
+          "id": "read",
+          "label": "lookup_order · READ",
+          "group": "Processing"
+        },
+        {
+          "id": "approve",
+          "label": "Human approval lifecycle",
+          "group": "Decision"
+        },
+        {
+          "id": "write",
+          "label": "create_ticket · WRITE",
+          "group": "Processing"
+        },
+        {
+          "id": "runs",
+          "label": "Persistent agent runs",
+          "group": "Storage"
+        },
+        {
+          "id": "approvals",
+          "label": "Approval records",
+          "group": "Storage"
+        },
+        {
+          "id": "tickets",
+          "label": "Tickets",
+          "group": "Storage"
+        },
+        {
+          "id": "audit",
+          "label": "Audit events",
+          "group": "Storage"
+        }
+      ],
+      "edges": [
+        {
+          "from": "gui",
+          "to": "http",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "http",
+          "to": "api",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "api",
+          "to": "auth",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "auth",
+          "to": "run",
+          "label": "Authorized",
+          "optional": false
+        },
+        {
+          "from": "run",
+          "to": "rule",
+          "label": "Default",
+          "optional": false
+        },
+        {
+          "from": "run",
+          "to": "llm",
+          "label": "Optional",
+          "optional": true
+        },
+        {
+          "from": "rule",
+          "to": "proposal",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "llm",
+          "to": "proposal",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "proposal",
+          "to": "run",
+          "label": "Proposal only",
+          "optional": false
+        },
+        {
+          "from": "run",
+          "to": "policy",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "policy",
+          "to": "validate",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "validate",
+          "to": "read",
+          "label": "READ",
+          "optional": false
+        },
+        {
+          "from": "validate",
+          "to": "approve",
+          "label": "WRITE request",
+          "optional": false
+        },
+        {
+          "from": "approve",
+          "to": "policy",
+          "label": "Recheck",
+          "optional": false
+        },
+        {
+          "from": "policy",
+          "to": "write",
+          "label": "Authorized WRITE",
+          "optional": false
+        },
+        {
+          "from": "run",
+          "to": "runs",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "approve",
+          "to": "approvals",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "write",
+          "to": "tickets",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "run",
+          "to": "audit",
+          "label": "",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    },
+    {
+      "title": "Sensitive WRITE authorization lifecycle",
+      "description": "Write execution is not a direct planner action. Approval is bound to the execution context, rechecked, and consumed; denial or an invalid context cannot authorize a write.",
+      "sources": [
+        "docs/architecture.md",
+        "docs/security.md",
+        "docs/low-level-design.md"
+      ],
+      "nodes": [
+        {
+          "id": "start",
+          "label": "Authenticated run with trusted state",
+          "group": "Input"
+        },
+        {
+          "id": "read",
+          "label": "Validated lookup_order result",
+          "group": "Processing"
+        },
+        {
+          "id": "intent",
+          "label": "Proposed create_ticket with arguments",
+          "group": "Processing"
+        },
+        {
+          "id": "policy",
+          "label": "Independent policy + structured validation",
+          "group": "Decision"
+        },
+        {
+          "id": "pending",
+          "label": "Persist pending approval / pause run",
+          "group": "Storage"
+        },
+        {
+          "id": "human",
+          "label": "Human approval decision",
+          "group": "Decision"
+        },
+        {
+          "id": "recheck",
+          "label": "Revalidate exact context + runtime state",
+          "group": "Decision"
+        },
+        {
+          "id": "consume",
+          "label": "Atomically consume approval",
+          "group": "Decision"
+        },
+        {
+          "id": "idem",
+          "label": "Idempotent ticket operation",
+          "group": "Processing"
+        },
+        {
+          "id": "ticket",
+          "label": "Persist / return ticket",
+          "group": "Storage"
+        },
+        {
+          "id": "stop",
+          "label": "Deny or fail closed · no WRITE",
+          "group": "Output"
+        },
+        {
+          "id": "audit",
+          "label": "Persist state + audit trail",
+          "group": "Storage"
+        }
+      ],
+      "edges": [
+        {
+          "from": "start",
+          "to": "read",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "read",
+          "to": "intent",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "intent",
+          "to": "policy",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "policy",
+          "to": "pending",
+          "label": "Approval required",
+          "optional": false
+        },
+        {
+          "from": "policy",
+          "to": "stop",
+          "label": "Blocked",
+          "optional": false
+        },
+        {
+          "from": "pending",
+          "to": "human",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "human",
+          "to": "recheck",
+          "label": "Approved",
+          "optional": false
+        },
+        {
+          "from": "human",
+          "to": "stop",
+          "label": "Denied",
+          "optional": false
+        },
+        {
+          "from": "recheck",
+          "to": "consume",
+          "label": "Valid",
+          "optional": false
+        },
+        {
+          "from": "recheck",
+          "to": "stop",
+          "label": "Invalid",
+          "optional": false
+        },
+        {
+          "from": "consume",
+          "to": "idem",
+          "label": "Consumed",
+          "optional": false
+        },
+        {
+          "from": "consume",
+          "to": "stop",
+          "label": "Replay / invalid",
+          "optional": false
+        },
+        {
+          "from": "idem",
+          "to": "ticket",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "ticket",
+          "to": "audit",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "stop",
+          "to": "audit",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "pending",
+          "to": "audit",
+          "label": "",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    }
+  ],
+  "persian-document-intelligence": [
+    {
+      "title": "Evidence-preserving document ingestion",
+      "description": "Content signatures drive parser selection. HTML documents with .xls filenames are supported; native binary XLS and XLSX are not. Unified records preserve original extracted text and source locations alongside normalized text; extraction is separate from canonical identity resolution.",
+      "sources": [
+        "README.md#5-system-architecture",
+        "README.md#6-document-processing-pipeline",
+        "README.md#14-evidence-and-provenance",
+        "DECISIONS.md"
+      ],
+      "nodes": [
+        {
+          "id": "files",
+          "label": "Corpus discovery + duplicate filename check",
+          "group": "Input"
+        },
+        {
+          "id": "detect",
+          "label": "Content-based format detection",
+          "group": "Decision"
+        },
+        {
+          "id": "pdf",
+          "label": "PDF parser",
+          "group": "Processing"
+        },
+        {
+          "id": "docx",
+          "label": "DOCX parser",
+          "group": "Processing"
+        },
+        {
+          "id": "txt",
+          "label": "TXT parser",
+          "group": "Processing"
+        },
+        {
+          "id": "xls",
+          "label": "HTML parser (including HTML named .xls)",
+          "group": "Processing"
+        },
+        {
+          "id": "parsed",
+          "label": "ParsedDocument: text, blocks, cells, metadata",
+          "group": "Processing"
+        },
+        {
+          "id": "normalize",
+          "label": "Persian normalization + source alignment",
+          "group": "Processing"
+        },
+        {
+          "id": "entity",
+          "label": "Scalar / named / contextual entities",
+          "group": "Processing"
+        },
+        {
+          "id": "rel",
+          "label": "Evidence-backed relationships",
+          "group": "Processing"
+        },
+        {
+          "id": "raw",
+          "label": "Raw per-document JSON",
+          "group": "Storage"
+        },
+        {
+          "id": "manifest",
+          "label": "Corpus manifest",
+          "group": "Storage"
+        },
+        {
+          "id": "errors",
+          "label": "Diagnostics / explicit failures",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "files",
+          "to": "detect",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "detect",
+          "to": "pdf",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "detect",
+          "to": "docx",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "detect",
+          "to": "txt",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "detect",
+          "to": "xls",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "detect",
+          "to": "errors",
+          "label": "Unsupported · e.g. binary XLS / XLSX",
+          "optional": false
+        },
+        {
+          "from": "pdf",
+          "to": "parsed",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "docx",
+          "to": "parsed",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "txt",
+          "to": "parsed",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "xls",
+          "to": "parsed",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "parsed",
+          "to": "normalize",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "normalize",
+          "to": "entity",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "entity",
+          "to": "rel",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "entity",
+          "to": "raw",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "rel",
+          "to": "raw",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "raw",
+          "to": "manifest",
+          "label": "",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    },
+    {
+      "title": "Canonical identity, database and analytical read paths",
+      "description": "The raw JSON boundary allows the database to be rebuilt independently. Entity resolution and conservative relationship mapping precede SQLite consistency checks and replacement. Dashboard exploration uses both canonical records and original evidence.",
+      "sources": [
+        "README.md#13-entity-resolution",
+        "README.md#15-raw-json-storage",
+        "README.md#16-relational-database-architecture",
+        "README.md#18-interactive-intelligence-dashboard"
+      ],
+      "nodes": [
+        {
+          "id": "raw",
+          "label": "Validated raw JSON records",
+          "group": "Input"
+        },
+        {
+          "id": "manifest",
+          "label": "Corpus manifest",
+          "group": "Input"
+        },
+        {
+          "id": "resolve",
+          "label": "Cross-document entity resolution",
+          "group": "Processing"
+        },
+        {
+          "id": "canonical",
+          "label": "Canonical identities / evidence mapping",
+          "group": "Processing"
+        },
+        {
+          "id": "relation",
+          "label": "Resolve relationship endpoints",
+          "group": "Processing"
+        },
+        {
+          "id": "temp",
+          "label": "Build temporary SQLite database",
+          "group": "Storage"
+        },
+        {
+          "id": "check",
+          "label": "Foreign key + integrity validation",
+          "group": "Decision"
+        },
+        {
+          "id": "db",
+          "label": "Replace published SQLite atomically",
+          "group": "Storage"
+        },
+        {
+          "id": "fail",
+          "label": "Abort replacement on failure",
+          "group": "Output"
+        },
+        {
+          "id": "queries",
+          "label": "Predefined relationship SQL",
+          "group": "Processing"
+        },
+        {
+          "id": "report",
+          "label": "Execution / analytics reports",
+          "group": "Output"
+        },
+        {
+          "id": "dash",
+          "label": "Read-only Streamlit inspection",
+          "group": "Output"
+        },
+        {
+          "id": "source",
+          "label": "Original source documents",
+          "group": "Input"
+        }
+      ],
+      "edges": [
+        {
+          "from": "raw",
+          "to": "resolve",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "manifest",
+          "to": "resolve",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "resolve",
+          "to": "canonical",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "canonical",
+          "to": "relation",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "canonical",
+          "to": "temp",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "relation",
+          "to": "temp",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "temp",
+          "to": "check",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "check",
+          "to": "db",
+          "label": "Pass",
+          "optional": false
+        },
+        {
+          "from": "check",
+          "to": "fail",
+          "label": "Fail",
+          "optional": false
+        },
+        {
+          "from": "db",
+          "to": "queries",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "queries",
+          "to": "report",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "db",
+          "to": "dash",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "raw",
+          "to": "dash",
+          "label": "Evidence",
+          "optional": false
+        },
+        {
+          "from": "source",
+          "to": "dash",
+          "label": "Source inspection",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    }
+  ],
+  "med-agcnet": [
+    {
+      "title": "Med-AGCNet V1 · full convolutional backbone",
+      "description": "Default full architecture in MedAGCNet. Stages contain 1, 2, 2, 1 AGCBs with channel widths 32, 64, 128, 256. The research code also supports ablations.",
+      "sources": [
+        "README.md",
+        "med_agcnet_research.py"
+      ],
+      "nodes": [
+        {
+          "id": "x",
+          "label": "Image tensor · configured input",
+          "group": "Input"
+        },
+        {
+          "id": "stem",
+          "label": "7×7 Conv-BN-GELU · stride 2",
+          "group": "Processing"
+        },
+        {
+          "id": "pool",
+          "label": "3×3 MaxPool · stride 2",
+          "group": "Processing"
+        },
+        {
+          "id": "s1",
+          "label": "Stage 1 · C32 · 1 AGCB · k7",
+          "group": "Processing"
+        },
+        {
+          "id": "t1",
+          "label": "3×3 stride-2 transition · C64",
+          "group": "Processing"
+        },
+        {
+          "id": "s2",
+          "label": "Stage 2 · C64 · 2 AGCB · k7",
+          "group": "Processing"
+        },
+        {
+          "id": "t2",
+          "label": "3×3 stride-2 transition · C128",
+          "group": "Processing"
+        },
+        {
+          "id": "s3",
+          "label": "Stage 3 · C128 · 2 AGCB · k9",
+          "group": "Processing"
+        },
+        {
+          "id": "t3",
+          "label": "3×3 stride-2 transition · C256",
+          "group": "Processing"
+        },
+        {
+          "id": "s4",
+          "label": "Stage 4 · C256 · 1 AGCB · k9",
+          "group": "Processing"
+        },
+        {
+          "id": "gap",
+          "label": "Global average pool → flatten",
+          "group": "Processing"
+        },
+        {
+          "id": "head",
+          "label": "LayerNorm · dropout 0.2 · Linear",
+          "group": "Processing"
+        },
+        {
+          "id": "logits",
+          "label": "Class logits",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "x",
+          "to": "stem",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "stem",
+          "to": "pool",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "pool",
+          "to": "s1",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "s1",
+          "to": "t1",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "t1",
+          "to": "s2",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "s2",
+          "to": "t2",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "t2",
+          "to": "s3",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "s3",
+          "to": "t3",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "t3",
+          "to": "s4",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "s4",
+          "to": "gap",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "gap",
+          "to": "head",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "head",
+          "to": "logits",
+          "label": "",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    },
+    {
+      "title": "Adaptive Global Context Block · V1 fusion",
+      "description": "In V1, the gate is calculated from the original input tensor rather than branch-pair descriptors. Independent sigmoid gates weight each enabled branch; weights are not constrained to sum to one.",
+      "sources": [
+        "med_agcnet_research.py",
+        "README.md"
+      ],
+      "nodes": [
+        {
+          "id": "x",
+          "label": "X · B×C×H×W",
+          "group": "Input"
+        },
+        {
+          "id": "local",
+          "label": "DWConv 3×3 · BN · GELU",
+          "group": "Processing"
+        },
+        {
+          "id": "large",
+          "label": "DWConv k×k · BN · GELU",
+          "group": "Processing"
+        },
+        {
+          "id": "mask",
+          "label": "1×1 attention mask → spatial softmax",
+          "group": "Processing"
+        },
+        {
+          "id": "ctx",
+          "label": "Weighted spatial context · B×C×1×1",
+          "group": "Processing"
+        },
+        {
+          "id": "transform",
+          "label": "1×1 → LayerNorm → GELU → 1×1 → sigmoid",
+          "group": "Processing"
+        },
+        {
+          "id": "global",
+          "label": "X × context channel weights",
+          "group": "Processing"
+        },
+        {
+          "id": "gapp",
+          "label": "GAP(X) · 1×1 · GELU · 1×1",
+          "group": "Processing"
+        },
+        {
+          "id": "gates",
+          "label": "Independent sigmoid gates · branch_count × C",
+          "group": "Decision"
+        },
+        {
+          "id": "sum",
+          "label": "Weighted sum of branches",
+          "group": "Processing"
+        },
+        {
+          "id": "point",
+          "label": "1×1 pointwise · BN · GELU",
+          "group": "Processing"
+        },
+        {
+          "id": "add",
+          "label": "Add original residual X",
+          "group": "Processing"
+        },
+        {
+          "id": "norm",
+          "label": "BatchNorm → output",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "x",
+          "to": "local",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "x",
+          "to": "large",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "x",
+          "to": "mask",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "x",
+          "to": "ctx",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "mask",
+          "to": "ctx",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "ctx",
+          "to": "transform",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "transform",
+          "to": "global",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "x",
+          "to": "global",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "x",
+          "to": "gapp",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "gapp",
+          "to": "gates",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "local",
+          "to": "sum",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "large",
+          "to": "sum",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "global",
+          "to": "sum",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "gates",
+          "to": "sum",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "sum",
+          "to": "point",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "point",
+          "to": "add",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "x",
+          "to": "add",
+          "label": "Residual",
+          "optional": false
+        },
+        {
+          "from": "add",
+          "to": "norm",
+          "label": "",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    }
+  ],
+  "med-agcnet-v2": [
+    {
+      "title": "Med-AGCNet V2 · tensor-level backbone",
+      "description": "A13 full model uses one AGCB per stage, no V1 max-pool stem or classifier LayerNorm. Spatial resolutions follow the official 64×64 input, and optional returned weights support fusion inspection.",
+      "sources": [
+        "models/med_agcnet_v2.py",
+        "models/agcb.py",
+        "README.md#8-neural-network-architecture"
+      ],
+      "nodes": [
+        {
+          "id": "x",
+          "label": "B×1×64×64 image tensor",
+          "group": "Input"
+        },
+        {
+          "id": "stem",
+          "label": "7×7 stride-2 Conv-BN-GELU → 32×32×32",
+          "group": "Processing"
+        },
+        {
+          "id": "s1",
+          "label": "AGCB 1 · 32×32×32 · k7",
+          "group": "Processing"
+        },
+        {
+          "id": "t1",
+          "label": "3×3 stride-2 transition",
+          "group": "Processing"
+        },
+        {
+          "id": "s2",
+          "label": "AGCB 2 · 64×16×16 · k7",
+          "group": "Processing"
+        },
+        {
+          "id": "t2",
+          "label": "3×3 stride-2 transition",
+          "group": "Processing"
+        },
+        {
+          "id": "s3",
+          "label": "AGCB 3 · 128×8×8 · k9",
+          "group": "Processing"
+        },
+        {
+          "id": "t3",
+          "label": "3×3 stride-2 transition",
+          "group": "Processing"
+        },
+        {
+          "id": "s4",
+          "label": "AGCB 4 · 256×4×4 · k9",
+          "group": "Processing"
+        },
+        {
+          "id": "pool",
+          "label": "Global average pooling → 256×1×1",
+          "group": "Processing"
+        },
+        {
+          "id": "head",
+          "label": "Flatten · dropout 0.2 · Linear 256→2",
+          "group": "Processing"
+        },
+        {
+          "id": "logits",
+          "label": "B×2 class logits",
+          "group": "Output"
+        },
+        {
+          "id": "weights",
+          "label": "Optional per-stage fusion weights",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "x",
+          "to": "stem",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "stem",
+          "to": "s1",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "s1",
+          "to": "t1",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "t1",
+          "to": "s2",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "s2",
+          "to": "t2",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "t2",
+          "to": "s3",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "s3",
+          "to": "t3",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "t3",
+          "to": "s4",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "s4",
+          "to": "pool",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "pool",
+          "to": "head",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "head",
+          "to": "logits",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "s1",
+          "to": "weights",
+          "label": "Inspection",
+          "optional": true
+        },
+        {
+          "from": "s2",
+          "to": "weights",
+          "label": "",
+          "optional": true
+        },
+        {
+          "from": "s3",
+          "to": "weights",
+          "label": "",
+          "optional": true
+        },
+        {
+          "from": "s4",
+          "to": "weights",
+          "label": "",
+          "optional": true
+        }
+      ],
+      "direction": "TB"
+    },
+    {
+      "title": "IA-AFG · interaction-aware adaptive feature fusion",
+      "description": "PairwiseInteraction constructs cosine similarity, absolute difference and Hadamard product. Shared encoders and branch-specific bias produce channel-wise scores; softmax normalizes across three branches. Residual addition is outside the gate.",
+      "sources": [
+        "models/agcb.py",
+        "models/ia_afg.py",
+        "models/pairwise_interaction.py",
+        "models/global_context.py"
+      ],
+      "nodes": [
+        {
+          "id": "x",
+          "label": "X · B×C×H×W",
+          "group": "Input"
+        },
+        {
+          "id": "local",
+          "label": "Local DWConv 3×3 · BN · GELU",
+          "group": "Processing"
+        },
+        {
+          "id": "large",
+          "label": "Large DWConv k×k · BN · GELU",
+          "group": "Processing"
+        },
+        {
+          "id": "global",
+          "label": "Global context attention",
+          "group": "Processing"
+        },
+        {
+          "id": "z",
+          "label": "Branch-wise GAP → zL, zR, zG · B×C",
+          "group": "Processing"
+        },
+        {
+          "id": "pair",
+          "label": "LR, LG, RG · cosine / abs difference / product",
+          "group": "Processing"
+        },
+        {
+          "id": "enc",
+          "label": "Shared Linear(2C+1 → h) + GELU",
+          "group": "Processing"
+        },
+        {
+          "id": "rel",
+          "label": "Per-branch mean of incident pair encodings",
+          "group": "Processing"
+        },
+        {
+          "id": "concat",
+          "label": "Concat own descriptor + relation",
+          "group": "Processing"
+        },
+        {
+          "id": "score",
+          "label": "Shared Linear(C+h→h) · GELU · Linear(h→C)",
+          "group": "Processing"
+        },
+        {
+          "id": "bias",
+          "label": "Learnable 3×C branch bias",
+          "group": "Processing"
+        },
+        {
+          "id": "softmax",
+          "label": "Stack scores + bias → softmax over branches",
+          "group": "Decision"
+        },
+        {
+          "id": "fuse",
+          "label": "Channel-wise weighted sum · B×C×H×W",
+          "group": "Processing"
+        },
+        {
+          "id": "out",
+          "label": "Residual X + fused output",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "x",
+          "to": "local",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "x",
+          "to": "large",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "x",
+          "to": "global",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "local",
+          "to": "z",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "large",
+          "to": "z",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "global",
+          "to": "z",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "z",
+          "to": "pair",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "pair",
+          "to": "enc",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "enc",
+          "to": "rel",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "z",
+          "to": "concat",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "rel",
+          "to": "concat",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "concat",
+          "to": "score",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "score",
+          "to": "softmax",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "bias",
+          "to": "softmax",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "softmax",
+          "to": "fuse",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "local",
+          "to": "fuse",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "large",
+          "to": "fuse",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "global",
+          "to": "fuse",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "fuse",
+          "to": "out",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "x",
+          "to": "out",
+          "label": "Residual",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    }
+  ],
+  "water-network-ai-analyzer": [
+    {
+      "title": "Independent statistical and physical analysis paths",
+      "description": "Operational CSV data trains pressure surrogates. EPANET input drives an independent WNTR simulation. There is no implied automatic hydraulic revalidation of PSO settings.",
+      "sources": [
+        "README.md#high-level-architecture",
+        "data/schema.py",
+        "data/preprocessing.py",
+        "hydraulics/wntr_runner.py"
+      ],
+      "nodes": [
+        {
+          "id": "csv",
+          "label": "Operational CSV",
+          "group": "Input"
+        },
+        {
+          "id": "schema",
+          "label": "Schema inference + structural validation",
+          "group": "Decision"
+        },
+        {
+          "id": "split",
+          "label": "Train / holdout split",
+          "group": "Processing"
+        },
+        {
+          "id": "train",
+          "label": "Training features + targets",
+          "group": "Processing"
+        },
+        {
+          "id": "pre",
+          "label": "Fit KNN imputer + IQR clip on train",
+          "group": "Processing"
+        },
+        {
+          "id": "xgb",
+          "label": "XGBoost regression / multi-output",
+          "group": "Processing"
+        },
+        {
+          "id": "model",
+          "label": "Fitted pressure pipelines",
+          "group": "Storage"
+        },
+        {
+          "id": "test",
+          "label": "Held-out features / targets",
+          "group": "Processing"
+        },
+        {
+          "id": "eval",
+          "label": "Holdout prediction + evaluation",
+          "group": "Output"
+        },
+        {
+          "id": "pso",
+          "label": "Surrogate-based PSO",
+          "group": "Processing"
+        },
+        {
+          "id": "inp",
+          "label": "EPANET .inp network",
+          "group": "Input"
+        },
+        {
+          "id": "wntr",
+          "label": "WNTR model load / metadata",
+          "group": "Processing"
+        },
+        {
+          "id": "sim",
+          "label": "EPANET hydraulic simulator",
+          "group": "Processing"
+        },
+        {
+          "id": "hyd",
+          "label": "Pressure, head, demand, link flow",
+          "group": "Output"
+        },
+        {
+          "id": "gui",
+          "label": "Local GUI · plots / CSV exports",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "csv",
+          "to": "schema",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "schema",
+          "to": "split",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "split",
+          "to": "train",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "split",
+          "to": "test",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "train",
+          "to": "pre",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "pre",
+          "to": "xgb",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "xgb",
+          "to": "model",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "model",
+          "to": "eval",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "test",
+          "to": "eval",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "model",
+          "to": "pso",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "pso",
+          "to": "gui",
+          "label": "Candidate settings",
+          "optional": false
+        },
+        {
+          "from": "eval",
+          "to": "gui",
+          "label": "Model metrics",
+          "optional": false
+        },
+        {
+          "from": "inp",
+          "to": "wntr",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "wntr",
+          "to": "sim",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "sim",
+          "to": "hyd",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "hyd",
+          "to": "gui",
+          "label": "Independent results",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    },
+    {
+      "title": "Sequential surrogate optimization · PSO search loop",
+      "description": "The objective is calculated from learned pressure predictions and soft penalties, not embedded EPANET calls. Historical bounds constrain candidates. Sequential analysis reuses the previous accepted settings for the stability term.",
+      "sources": [
+        "optimization/pso.py",
+        "models/downstream_pressure.py",
+        "models/critical_pressure.py",
+        "README.md#surrogate-based-prv-optimization"
+      ],
+      "nodes": [
+        {
+          "id": "bounds",
+          "label": "Derive historical PRV bounds",
+          "group": "Input"
+        },
+        {
+          "id": "period",
+          "label": "Period input / fixed operational features",
+          "group": "Input"
+        },
+        {
+          "id": "prev",
+          "label": "Previous and reference settings",
+          "group": "Input"
+        },
+        {
+          "id": "init",
+          "label": "Initialize bounded particle population",
+          "group": "Processing"
+        },
+        {
+          "id": "down",
+          "label": "Downstream pressure surrogate",
+          "group": "Processing"
+        },
+        {
+          "id": "crit",
+          "label": "Critical pressure surrogate (when available)",
+          "group": "Processing"
+        },
+        {
+          "id": "press",
+          "label": "Candidate predicted pressures",
+          "group": "Processing"
+        },
+        {
+          "id": "pen",
+          "label": "Weighted penalties: range · target · stability · reference",
+          "group": "Decision"
+        },
+        {
+          "id": "best",
+          "label": "Update personal / global best",
+          "group": "Processing"
+        },
+        {
+          "id": "next",
+          "label": "PSO velocity / position update + clipping",
+          "group": "Processing"
+        },
+        {
+          "id": "stop",
+          "label": "Iteration / stopping condition",
+          "group": "Decision"
+        },
+        {
+          "id": "out",
+          "label": "Best candidate · predicted pressures · objective breakdown",
+          "group": "Output"
+        },
+        {
+          "id": "seq",
+          "label": "Next period",
+          "group": "Processing"
+        }
+      ],
+      "edges": [
+        {
+          "from": "bounds",
+          "to": "init",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "period",
+          "to": "init",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "init",
+          "to": "down",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "init",
+          "to": "crit",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "period",
+          "to": "down",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "period",
+          "to": "crit",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "down",
+          "to": "press",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "crit",
+          "to": "press",
+          "label": "",
+          "optional": true
+        },
+        {
+          "from": "press",
+          "to": "pen",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "prev",
+          "to": "pen",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "init",
+          "to": "pen",
+          "label": "Candidate settings",
+          "optional": false
+        },
+        {
+          "from": "pen",
+          "to": "best",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "best",
+          "to": "stop",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "stop",
+          "to": "next",
+          "label": "Continue",
+          "optional": false
+        },
+        {
+          "from": "bounds",
+          "to": "next",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "next",
+          "to": "down",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "next",
+          "to": "crit",
+          "label": "",
+          "optional": true
+        },
+        {
+          "from": "next",
+          "to": "pen",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "stop",
+          "to": "out",
+          "label": "Finish",
+          "optional": false
+        },
+        {
+          "from": "out",
+          "to": "seq",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "seq",
+          "to": "prev",
+          "label": "Sequential stability",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    }
+  ],
+  "careerpilot-ai": [
+    {
+      "title": "Local application architecture and privacy boundaries",
+      "description": "FastAPI serves native browser UI on loopback. Resume analysis sends derived text only after explicit consent; discovery sends search terms to public feeds. SQLite holds saved workflow state, not the candidate profile or generated drafts.",
+      "sources": [
+        "docs/architecture.md",
+        "app/main.py",
+        "app/core/security.py",
+        "app/services/candidate_extractor.py"
+      ],
+      "nodes": [
+        {
+          "id": "browser",
+          "label": "Same-origin browser dashboard",
+          "group": "Input"
+        },
+        {
+          "id": "security",
+          "label": "Loopback host / origin middleware",
+          "group": "Decision"
+        },
+        {
+          "id": "api",
+          "label": "FastAPI routes + Pydantic contracts",
+          "group": "Processing"
+        },
+        {
+          "id": "parse",
+          "label": "Local PDF / DOCX parsing",
+          "group": "Processing"
+        },
+        {
+          "id": "consent",
+          "label": "Explicit resume-analysis consent",
+          "group": "Decision"
+        },
+        {
+          "id": "llm",
+          "label": "Configured external LLM provider",
+          "group": "External"
+        },
+        {
+          "id": "evidence",
+          "label": "Validate profile against resume evidence",
+          "group": "Processing"
+        },
+        {
+          "id": "profile",
+          "label": "Candidate profile for user review",
+          "group": "Output"
+        },
+        {
+          "id": "discover",
+          "label": "Multi-source job discovery",
+          "group": "Processing"
+        },
+        {
+          "id": "feeds",
+          "label": "Public job feeds · query only",
+          "group": "External"
+        },
+        {
+          "id": "store",
+          "label": "Opportunity / activity / saved-search services",
+          "group": "Processing"
+        },
+        {
+          "id": "db",
+          "label": "Local SQLite",
+          "group": "Storage"
+        },
+        {
+          "id": "draft",
+          "label": "Deterministic draft preparation",
+          "group": "Processing"
+        },
+        {
+          "id": "review",
+          "label": "User edits / manual application",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "browser",
+          "to": "security",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "security",
+          "to": "api",
+          "label": "Allowed",
+          "optional": false
+        },
+        {
+          "from": "api",
+          "to": "parse",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "parse",
+          "to": "consent",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "consent",
+          "to": "llm",
+          "label": "Consent only",
+          "optional": false
+        },
+        {
+          "from": "llm",
+          "to": "evidence",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "parse",
+          "to": "evidence",
+          "label": "Local evidence",
+          "optional": false
+        },
+        {
+          "from": "evidence",
+          "to": "profile",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "api",
+          "to": "discover",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "discover",
+          "to": "feeds",
+          "label": "Search terms",
+          "optional": false
+        },
+        {
+          "from": "feeds",
+          "to": "discover",
+          "label": "Public listings",
+          "optional": false
+        },
+        {
+          "from": "discover",
+          "to": "browser",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "api",
+          "to": "store",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "store",
+          "to": "db",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "db",
+          "to": "store",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "profile",
+          "to": "draft",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "api",
+          "to": "draft",
+          "label": "Selected job",
+          "optional": false
+        },
+        {
+          "from": "draft",
+          "to": "review",
+          "label": "",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    },
+    {
+      "title": "Opportunity discovery, ranking and human workflow",
+      "description": "Normalize public results, group geographic variants, and assess technical relevance separately from review flags. User-selected opportunities and manual saved searches are persisted; applications remain human-controlled.",
+      "sources": [
+        "app/services/multi_job_discovery.py",
+        "app/services/job_grouping.py",
+        "app/services/job_matching.py",
+        "app/services/job_watch_store.py",
+        "app/services/application_drafting.py"
+      ],
+      "nodes": [
+        {
+          "id": "query",
+          "label": "Search inputs",
+          "group": "Input"
+        },
+        {
+          "id": "feeds",
+          "label": "Public source adapters",
+          "group": "External"
+        },
+        {
+          "id": "norm",
+          "label": "Normalized job listings",
+          "group": "Processing"
+        },
+        {
+          "id": "group",
+          "label": "Deduplicate / group geographic variants",
+          "group": "Processing"
+        },
+        {
+          "id": "candidate",
+          "label": "Reviewed candidate evidence",
+          "group": "Input"
+        },
+        {
+          "id": "rank",
+          "label": "Explainable deterministic relevance + flags",
+          "group": "Processing"
+        },
+        {
+          "id": "intel",
+          "label": "Freshness / metadata / filters",
+          "group": "Processing"
+        },
+        {
+          "id": "show",
+          "label": "Recommendations dashboard",
+          "group": "Output"
+        },
+        {
+          "id": "choice",
+          "label": "Human selects opportunity",
+          "group": "Decision"
+        },
+        {
+          "id": "save",
+          "label": "Saved opportunities + activity",
+          "group": "Storage"
+        },
+        {
+          "id": "watch",
+          "label": "Manual saved-search comparison / seen set",
+          "group": "Storage"
+        },
+        {
+          "id": "draft",
+          "label": "Evidence-aware deterministic drafts",
+          "group": "Processing"
+        },
+        {
+          "id": "human",
+          "label": "Review, edit and apply manually",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "query",
+          "to": "feeds",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "feeds",
+          "to": "norm",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "norm",
+          "to": "group",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "group",
+          "to": "rank",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "candidate",
+          "to": "rank",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "rank",
+          "to": "intel",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "intel",
+          "to": "show",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "show",
+          "to": "choice",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "choice",
+          "to": "save",
+          "label": "Save",
+          "optional": false
+        },
+        {
+          "from": "choice",
+          "to": "draft",
+          "label": "Prepare",
+          "optional": false
+        },
+        {
+          "from": "candidate",
+          "to": "draft",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "draft",
+          "to": "human",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "query",
+          "to": "watch",
+          "label": "User-triggered",
+          "optional": false
+        },
+        {
+          "from": "norm",
+          "to": "watch",
+          "label": "Seen URLs",
+          "optional": false
+        },
+        {
+          "from": "watch",
+          "to": "show",
+          "label": "Comparison",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    }
+  ],
+  "ai-model-performance-dashboard": [
+    {
+      "title": "Power BI analytical pipeline",
+      "description": "The dataset is synthetic monitoring history, not a live inference service. Source workbook tables are imported and shaped for semantic aggregation; the report supports investigation, not automated operational intervention.",
+      "sources": [
+        "README.md#system-architecture",
+        "README.md#data-processing-architecture",
+        "README.md#dax-semantic-layer",
+        "README.md#dashboard-pages"
+      ],
+      "nodes": [
+        {
+          "id": "workbook",
+          "label": "Synthetic Excel monitoring workbook",
+          "group": "Input"
+        },
+        {
+          "id": "pq",
+          "label": "Power Query · import / data types",
+          "group": "Processing"
+        },
+        {
+          "id": "model",
+          "label": "Dimensional semantic model",
+          "group": "Storage"
+        },
+        {
+          "id": "dax",
+          "label": "DAX measures and filter context",
+          "group": "Processing"
+        },
+        {
+          "id": "slicers",
+          "label": "Date / model / environment selections",
+          "group": "Input"
+        },
+        {
+          "id": "overview",
+          "label": "Overview · model quality and activity",
+          "group": "Output"
+        },
+        {
+          "id": "details",
+          "label": "Model performance and comparative detail",
+          "group": "Output"
+        },
+        {
+          "id": "ops",
+          "label": "Operational intelligence · drift / alerts",
+          "group": "Output"
+        },
+        {
+          "id": "investigate",
+          "label": "Human analytical investigation",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "workbook",
+          "to": "pq",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "pq",
+          "to": "model",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "model",
+          "to": "dax",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "slicers",
+          "to": "dax",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "dax",
+          "to": "overview",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "dax",
+          "to": "details",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "dax",
+          "to": "ops",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "overview",
+          "to": "investigate",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "details",
+          "to": "investigate",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "ops",
+          "to": "investigate",
+          "label": "",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    },
+    {
+      "title": "Source dimensional model · fact constellation",
+      "description": "This view documents source-level logical keys and record grain, not a claim that every PBIX relationship is active. Date relationships beyond daily performance, cardinality and filter direction require Power BI Desktop inspection. Fact tables must not be joined by grain-blind aggregation.",
+      "sources": [
+        "README.md#dimensional-data-model",
+        "README.md#data-dictionary",
+        "README.md#known-issues"
+      ],
+      "nodes": [
+        {
+          "id": "model",
+          "label": "DimModel · PK ModelID · one row/model",
+          "group": "Storage"
+        },
+        {
+          "id": "date",
+          "label": "DimDate · PK Date · one row/day",
+          "group": "Storage"
+        },
+        {
+          "id": "perf",
+          "label": "FactModelPerformance · PerformanceID · model/day",
+          "group": "Processing"
+        },
+        {
+          "id": "pred",
+          "label": "FactPredictions · PredictionID · prediction event",
+          "group": "Processing"
+        },
+        {
+          "id": "train",
+          "label": "FactTrainingRuns · TrainingRunID · training run",
+          "group": "Processing"
+        },
+        {
+          "id": "alerts",
+          "label": "FactAlerts · AlertID · alert event",
+          "group": "Processing"
+        },
+        {
+          "id": "metric",
+          "label": "Grain-aware DAX aggregation",
+          "group": "Decision"
+        },
+        {
+          "id": "report",
+          "label": "Filtered reports · no cross-fact double counting",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "model",
+          "to": "perf",
+          "label": "ModelID",
+          "optional": false
+        },
+        {
+          "from": "model",
+          "to": "pred",
+          "label": "ModelID",
+          "optional": false
+        },
+        {
+          "from": "model",
+          "to": "train",
+          "label": "ModelID",
+          "optional": false
+        },
+        {
+          "from": "model",
+          "to": "alerts",
+          "label": "ModelID",
+          "optional": false
+        },
+        {
+          "from": "date",
+          "to": "perf",
+          "label": "Date",
+          "optional": false
+        },
+        {
+          "from": "perf",
+          "to": "metric",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "pred",
+          "to": "metric",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "train",
+          "to": "metric",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "alerts",
+          "to": "metric",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "metric",
+          "to": "report",
+          "label": "",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    }
+  ]
+}

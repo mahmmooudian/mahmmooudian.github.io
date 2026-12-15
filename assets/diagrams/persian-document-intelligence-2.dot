@@ -1,0 +1,32 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"raw" [label="Validated raw JSON records", shape=box, fillcolor="#eef3f1", color="#648479"];
+"manifest" [label="Corpus manifest", shape=box, fillcolor="#eef3f1", color="#648479"];
+"resolve" [label="Cross-document entity resolution", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"canonical" [label="Canonical identities / evidence\nmapping", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"relation" [label="Resolve relationship endpoints", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"temp" [label="Build temporary SQLite database", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"check" [label="Foreign key + integrity validation", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"db" [label="Replace published SQLite\natomically", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"fail" [label="Abort replacement on failure", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"queries" [label="Predefined relationship SQL", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"report" [label="Execution / analytics reports", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"dash" [label="Read-only Streamlit inspection", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"source" [label="Original source documents", shape=box, fillcolor="#eef3f1", color="#648479"];
+"raw" -> "resolve" [label="", style=solid];
+"manifest" -> "resolve" [label="", style=solid];
+"resolve" -> "canonical" [label="", style=solid];
+"canonical" -> "relation" [label="", style=solid];
+"canonical" -> "temp" [label="", style=solid];
+"relation" -> "temp" [label="", style=solid];
+"temp" -> "check" [label="", style=solid];
+"check" -> "db" [label="Pass", style=solid];
+"check" -> "fail" [label="Fail", style=solid];
+"db" -> "queries" [label="", style=solid];
+"queries" -> "report" [label="", style=solid];
+"db" -> "dash" [label="", style=solid];
+"raw" -> "dash" [label="Evidence", style=solid];
+"source" -> "dash" [label="Source inspection", style=solid];
+}

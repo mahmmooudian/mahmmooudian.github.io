@@ -1,75 +1,48 @@
 # Amir Mohammad Mahmoudian — AI Engineering Portfolio
 
-A fully redesigned, responsive, static personal portfolio for [Amir Mohammad Mahmoudian](https://github.com/mahmmooudian), an AI engineer based in Tehran, Iran.
+A responsive static portfolio with eight public engineering case studies, recorded project evidence, implementation-specific diagrams, and a centered illustrated greeting.
 
-**Live production URL:** https://mahmmooudian.github.io/
+## Files and architecture
 
-## Design direction
+- `projects.json`: reviewed case-study text, recorded metrics and limitations.
+- `architecture.json`: explicit nodes, directed edges, source references and view scopes for 16 logical diagrams.
+- `scripts/architecture_data.py`: curated diagram source data.
+- `scripts/build_diagrams.py`: Graphviz PNG and editable DOT renderer.
+- `scripts/build.py`: Python standard-library static HTML generator.
+- `index.html`, `projects/*.html`: ready-to-serve pages.
+- `assets/diagrams/`: checked-in high-resolution diagrams and DOT files.
+- `assets/css/styles.css`: responsive visual design.
+- `assets/js/main.js`: navigation and category filtering.
+- `assets/js/avatar-wave.js`: optional continuous, textured WebGL mesh deformation for the greeting.
+- `assets/images/amir-welcome.webp`: a single intact AI-generated portrait based on the owner-provided image.
+- `tests/`: static integrity checks and Playwright browser smoke checks.
 
-A restrained, editorial, futuristic visual language. Deep navy/graphite surfaces, lime-green engineering accents, distinctive typography and custom CSS/SVG system illustrations. Content is written for technical hiring managers, research collaborators and clients, without invented testimonials or deployment claims.
+No Node, remote runtime dependency, tracking or build server is required to serve the published files. The avatar is a 3D-style image with a continuous 2D mesh deformation, **not a rigged 3D model**. No hand image is cut away or independently overlaid. Reduced motion, unavailable WebGL and renderer failure retain the original portrait.
 
-## What's included
-
-- Rewritten, personal hero with a custom animated AI-system schematic
-- Six verified engineering projects linked to their GitHub repositories
-- Working project-category filters (All / LLM & Agents / Research & ML / Product & Data)
-- Custom monogram identity panel (no fabricated portrait), about narrative, engineering principles, technical practices, experience, education, research metrics, and contact
-- Updated location, ongoing M.Sc. Systems Theory, and Python & AI teaching experience
-- Separate research and employment histories
-- Semantic markup, responsive navigation, skip link, visible focus styles, reduced-motion support
-- Search/social metadata and JSON-LD structured data
-- No build step, framework, API key, cookies or tracking scripts
-
-## Structure
-
-```
-index.html
-README.md
-assets/
-  css/styles.css
-  js/main.js
-  favicon.svg
-```
-
-## Preview locally
-
-From the repository root:
+## Build and preview
 
 ```bash
+python scripts/build.py
+python -m unittest discover -s tests
 python -m http.server 8000
 ```
 
-Visit `http://localhost:8000`.
+Open http://localhost:8000. The already-built pages can also be opened directly. Graphviz is required only for regenerating diagrams, not for displaying the website.
 
-## Publish to GitHub Pages
+To update diagrams, edit `scripts/architecture_data.py`, then run:
 
-This website is designed for the **user/organization site** repository named exactly `mahmmooudian.github.io`.
+```bash
+python scripts/architecture_data.py
+python scripts/build_diagrams.py
+python scripts/build.py
+```
 
-1. Review the written content and email address in `index.html`.
-2. Back up the existing version or develop on a separate branch.
-3. Copy these files to the **root** of `mahmmooudian/mahmmooudian.github.io` (maintaining asset paths).
-4. Set **Settings → Pages → Build and deployment → Deploy from a branch → main → / (root)**.
-5. Verify the site at `https://mahmmooudian.github.io/` once the Pages deployment completes.
+The diagrams are source-grounded logical views, not exhaustive call graphs. Each page includes explicit scope, a connection list, relevant source links, and a full-resolution image. Dashed edges represent optional or conditional paths.
 
-Do not publish this repo to a different path without checking relative links and the canonical URL.
+## Deployment
 
-## Identity and visual assets
+Preview this version locally, create a dedicated branch in the existing portfolio repository, and copy the archive contents into the repository root. Review the diff, run the GitHub Actions checks, and merge after validation. Keep the existing GitHub Pages publishing configuration. Do not replace the repository's Git history or unrelated files. No proprietary SnappMarket source code or data is published; no hiring-assessment framing is included.
 
-The identity graphic uses original HTML/CSS and does **not** imply a real photo. When a genuine, permission-cleared professional headshot becomes available, the identity section can be revised to incorporate it. Project visualizations are stylized explanatory graphics and are not screenshots of the running applications.
+## Quality and ownership
 
-## Accuracy notes
-
-Project descriptions refer to publicly documented repository functionality. The Med-AGCNet test results (92.47% accuracy and 0.9758 ROC-AUC) are benchmark results, not clinical evidence. Water-network PRV optimization uses surrogate models; WNTR/EPANET simulation is a separate path. Med-AGCNet research is shown as research, not university employment.
-
-Before publishing, independently verify the experience dates, education status, research attribution, contact email, and any details subject to third-party confidentiality restrictions. Do not upload proprietary code, company datasets or private client material.
-
-## Customize
-
-- Content and links: `index.html`
-- Brand colors, layouts and visual components: `assets/css/styles.css`
-- Filter interaction, responsive navigation, scroll effects: `assets/js/main.js`
-- Tab icon: `assets/favicon.svg`
-
-## Licensing
-
-No separate open-source license is granted by this redesign. Keep the repository's existing licensing decisions unless the owner elects to change them.
+Recorded evidence and results remain subject to the corresponding repository's documented limitations. Medical imaging results are research-only, not clinical validation. Public repository links identify implementation references; modified repositories can require diagram updates. No new source-code license has been added.

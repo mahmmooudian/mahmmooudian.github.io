@@ -1,0 +1,24 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"workbook" [label="Synthetic Excel monitoring\nworkbook", shape=box, fillcolor="#eef3f1", color="#648479"];
+"pq" [label="Power Query · import / data types", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"model" [label="Dimensional semantic model", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"dax" [label="DAX measures and filter context", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"slicers" [label="Date / model / environment\nselections", shape=box, fillcolor="#eef3f1", color="#648479"];
+"overview" [label="Overview · model quality and\nactivity", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"details" [label="Model performance and comparative\ndetail", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"ops" [label="Operational intelligence · drift /\nalerts", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"investigate" [label="Human analytical investigation", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"workbook" -> "pq" [label="", style=solid];
+"pq" -> "model" [label="", style=solid];
+"model" -> "dax" [label="", style=solid];
+"slicers" -> "dax" [label="", style=solid];
+"dax" -> "overview" [label="", style=solid];
+"dax" -> "details" [label="", style=solid];
+"dax" -> "ops" [label="", style=solid];
+"overview" -> "investigate" [label="", style=solid];
+"details" -> "investigate" [label="", style=solid];
+"ops" -> "investigate" [label="", style=solid];
+}

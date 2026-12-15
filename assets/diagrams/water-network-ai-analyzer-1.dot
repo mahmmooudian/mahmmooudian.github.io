@@ -1,0 +1,36 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"csv" [label="Operational CSV", shape=box, fillcolor="#eef3f1", color="#648479"];
+"schema" [label="Schema inference + structural\nvalidation", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"split" [label="Train / holdout split", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"train" [label="Training features + targets", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"pre" [label="Fit KNN imputer + IQR clip on\ntrain", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"xgb" [label="XGBoost regression / multi-output", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"model" [label="Fitted pressure pipelines", shape=cylinder, fillcolor="#e5ebf1", color="#627a96"];
+"test" [label="Held-out features / targets", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"eval" [label="Holdout prediction + evaluation", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"pso" [label="Surrogate-based PSO", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"inp" [label="EPANET .inp network", shape=box, fillcolor="#eef3f1", color="#648479"];
+"wntr" [label="WNTR model load / metadata", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"sim" [label="EPANET hydraulic simulator", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"hyd" [label="Pressure, head, demand, link flow", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"gui" [label="Local GUI · plots / CSV exports", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"csv" -> "schema" [label="", style=solid];
+"schema" -> "split" [label="", style=solid];
+"split" -> "train" [label="", style=solid];
+"split" -> "test" [label="", style=solid];
+"train" -> "pre" [label="", style=solid];
+"pre" -> "xgb" [label="", style=solid];
+"xgb" -> "model" [label="", style=solid];
+"model" -> "eval" [label="", style=solid];
+"test" -> "eval" [label="", style=solid];
+"model" -> "pso" [label="", style=solid];
+"pso" -> "gui" [label="Candidate settings", style=solid];
+"eval" -> "gui" [label="Model metrics", style=solid];
+"inp" -> "wntr" [label="", style=solid];
+"wntr" -> "sim" [label="", style=solid];
+"sim" -> "hyd" [label="", style=solid];
+"hyd" -> "gui" [label="Independent results", style=solid];
+}
