@@ -71,6 +71,7 @@ class PortfolioTest(unittest.TestCase):
                 for link in page.links:
                     if link.startswith(('https:','http:','mailto:','data:')):continue
                     uri,_,fragment=link.partition('#')
+                    uri=uri.partition('?')[0]
                     target=(path.parent/uri) if uri else path
                     self.assertTrue(target.is_file(),f"{path.name}: {link}")
                     if fragment and target.suffix=='.html':
