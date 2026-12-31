@@ -1,0 +1,31 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"data" [label="Three recorded UCI series", shape=box, fillcolor="#eef3f1", color="#648479"];
+"split" [label="Chronological train / validation /\ncalibration / test", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"train" [label="Train block: lag windows and\nnormalization", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"augment" [label="Clean + Gaussian / uniform\naugmentation", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"fit" [label="Ridge TSK and matched baseline\nfitting", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"valid" [label="Validation: choose fixed width and\ncausal gate", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"cal" [label="Calibration: interval expansion", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"test" [label="Test block: clean and controlled\nperturbations", shape=box, fillcolor="#eef3f1", color="#648479"];
+"infer" [label="Seven frozen comparators", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"score" [label="RMSE / MAE / coverage / interval\nscore", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"paired" [label="Paired differences by noise and\nfold", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"data" -> "split" [label="", style=solid];
+"split" -> "train" [label="", style=solid];
+"train" -> "augment" [label="", style=solid];
+"augment" -> "fit" [label="", style=solid];
+"split" -> "valid" [label="", style=solid];
+"fit" -> "valid" [label="", style=solid];
+"split" -> "cal" [label="", style=solid];
+"valid" -> "cal" [label="", style=solid];
+"split" -> "test" [label="", style=solid];
+"fit" -> "infer" [label="", style=solid];
+"valid" -> "infer" [label="", style=solid];
+"cal" -> "infer" [label="", style=solid];
+"test" -> "infer" [label="", style=solid];
+"infer" -> "score" [label="", style=solid];
+"score" -> "paired" [label="", style=solid];
+}

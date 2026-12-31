@@ -1,0 +1,25 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="#fffdfa", pad=0.25, nodesep=0.30, ranksep=0.43, splines=polyline, dpi=145, fontname="DejaVu Sans", outputorder=edgesfirst];
+node [shape=box, style="filled,rounded", fontname="DejaVu Sans", fontsize=12, fontcolor="#233530", penwidth=1.3, margin="0.14,0.10"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#60746f", fontcolor="#42544e", arrowsize=0.68, penwidth=1.15];
+"x" [label="Normalized synthetic input", shape=box, fillcolor="#eef3f1", color="#648479"];
+"width" [label="Uncertainty width", shape=box, fillcolor="#eef3f1", color="#648479"];
+"bounds" [label="Exact Gaussian membership envelope", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"rules" [label="Lower and upper rule firing", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"km" [label="KM / EKM interval reduction", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"alpha" [label="Convex GT2 alpha cuts", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"quad" [label="Layer-cake quadrature centroid", shape=box, fillcolor="#f9f6f0", color="#b7a58e"];
+"end" [label="Lower / upper output and midpoint", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"oracle" [label="Independent numerical verification", shape=hexagon, fillcolor="#f7e7d8", color="#a45734"];
+"api" [label="Local FastAPI / public Gradio\nexplorer", shape=box, fillcolor="#dce9e1", color="#4e7a62"];
+"x" -> "bounds" [label="", style=solid];
+"width" -> "bounds" [label="", style=solid];
+"bounds" -> "rules" [label="", style=solid];
+"rules" -> "km" [label="", style=solid];
+"rules" -> "alpha" [label="", style=solid];
+"alpha" -> "quad" [label="", style=solid];
+"km" -> "end" [label="", style=solid];
+"quad" -> "end" [label="", style=solid];
+"oracle" -> "end" [label="Verification", style=solid];
+"end" -> "api" [label="", style=solid];
+}
