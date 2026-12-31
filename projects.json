@@ -1,48 +1,5 @@
 [
   {
-    "slug": "adaptive-document-intelligence-rag",
-    "name": "Adaptive Document Intelligence RAG",
-    "category": "AI Systems",
-    "label": "Retrieval & grounded generation",
-    "summary": "Hybrid multilingual document retrieval, adaptive evidence allocation and citation-grounded generation.",
-    "stack": [
-      "Python",
-      "BM25",
-      "Sentence Transformers",
-      "Cross-Encoder",
-      "Groq"
-    ],
-    "metric": "4.164 s",
-    "metricLabel": "Recorded reference query latency",
-    "context": "A single documented run on a 14-page PDF with 25 chunks; not a throughput benchmark.",
-    "problem": "Answer questions across heterogeneous documents while retaining source evidence, rather than relying on a model’s internal knowledge.",
-    "decisions": [
-      "Page-aware document chunking and source mapping preserve citations.",
-      "Dense and lexical retrieval are combined through normalized weighted scoring.",
-      "Reranking and evidence filtering precede generation; the hosted language model is not the retrieval authority."
-    ],
-    "evidence": [
-      [
-        "Reference document",
-        "14 pages / 25 chunks"
-      ],
-      [
-        "Reference query latency",
-        "4.164 s"
-      ],
-      [
-        "Cross-encoder reranking",
-        "2.523 s"
-      ],
-      [
-        "Total tokens",
-        "1,429"
-      ]
-    ],
-    "limits": "A single development run does not establish general retrieval quality or latency. Hosted LLM inference is an external dependency.",
-    "source": "https://github.com/mahmmooudian/adaptive-document-intelligence-rag"
-  },
-  {
     "slug": "controlled-order-agent",
     "name": "Controlled Order Agent",
     "category": "AI Systems",
@@ -86,47 +43,96 @@
     "source": "https://github.com/mahmmooudian/controlled-order-agent"
   },
   {
-    "slug": "persian-document-intelligence",
-    "name": "Persian Document Intelligence",
-    "category": "AI Systems",
-    "label": "Evidence-preserving NLP",
-    "summary": "Deterministic Persian extraction, cross-document entity resolution and relational intelligence.",
+    "slug": "type2-uncertainty-lab",
+    "name": "Type-2 Uncertainty Lab",
+    "category": "Research & ML",
+    "label": "Uncertainty modeling & forecasting",
+    "summary": "Research workbench for interval and general type-2 fuzzy inference, uncertainty adaptation and reproducible forecasting.",
     "stack": [
       "Python",
-      "PyMuPDF",
-      "SQLite",
-      "Beautiful Soup",
-      "Streamlit"
+      "NumPy",
+      "FastAPI",
+      "Gradio",
+      "Fuzzy TSK"
     ],
-    "metric": "359",
-    "metricLabel": "Recorded raw entity mentions",
-    "context": "20-document reference corpus; 19 successfully processed, one partial. Counts are not extraction precision or recall.",
-    "problem": "Convert heterogeneous Persian corporate documents into structured, traceable observations without destroying original evidence.",
+    "metric": "5,103",
+    "metricLabel": "Recorded model-condition evaluations",
+    "context": "Three UCI datasets, nine disjoint chronological test blocks, seven matched models; archived evaluation evidence, not newly computed on the portfolio.",
+    "problem": "Evaluate whether type-2 uncertainty modeling adds value beyond robustly trained type-1 and linear baselines, with transparent interval calibration and reproducible numerical checks.",
     "decisions": [
-      "Separate raw observations from resolved canonical identities.",
-      "Normalize Persian text with source-span mapping and deterministic identifiers.",
-      "Reconstruct SQLite from versioned raw artifacts rather than overwriting evidence."
+      "Fit coefficients on training data, select footprint widths on validation, calibrate intervals on separate blocks, and report on untouched disjoint test blocks.",
+      "Compare KM/EKM, interval Type-2 and convex GT2 alpha-plane inference against independent numerical verification.",
+      "Provide an interactive hosted demo with synthetic live inputs, recorded field results and optional FP64 GPU envelope checks; no private uploads."
     ],
     "evidence": [
       [
-        "Reference corpus",
-        "20 documents"
+        "Recorded field datasets",
+        "3 UCI time-series datasets"
       ],
       [
-        "Raw entities / relations",
-        "359 / 114"
+        "Chronological test blocks",
+        "9"
       ],
       [
-        "Canonical entities / relations",
-        "66 / 56"
+        "Paired model-condition evaluations",
+        "5,103"
       ],
       [
-        "Historical local tests",
-        "120 passed"
+        "Original Python tests",
+        "38 passed (V2 report)"
+      ],
+      [
+        "Reference control simulation",
+        "9,000 steps; zero observed bound violations under stated scalar assumptions"
       ]
     ],
-    "limits": "No OCR or independent corpus-wide precision/recall evaluation. Historical test results are not a guarantee of current CI success. Source material must be authorized.",
-    "source": "https://github.com/mahmmooudian/persian-document-intelligence"
+    "limits": "Type-2 membership does not establish universal superiority over strong matched robust baselines. Real-data perturbations are hypothetical measurement errors. Conformal-style calibration under dependence does not guarantee nominal coverage. The scalar certificate is conditional, not physical-system validation.",
+    "source": "https://github.com/mahmmooudian/type2-uncertainty-lab",
+    "demo": "https://huggingface.co/spaces/Mahmmooudian/type2-uncertainty-lab",
+    "paper": "https://github.com/mahmmooudian/type2-uncertainty-lab/blob/main/docs/V2_VALIDATION.md"
+  },
+  {
+    "slug": "adaptive-document-intelligence-rag",
+    "name": "Adaptive Document Intelligence RAG",
+    "category": "AI Systems",
+    "label": "Retrieval & grounded generation",
+    "summary": "Hybrid multilingual document retrieval, adaptive evidence allocation and citation-grounded generation.",
+    "stack": [
+      "Python",
+      "BM25",
+      "Sentence Transformers",
+      "Cross-Encoder",
+      "Groq"
+    ],
+    "metric": "4.164 s",
+    "metricLabel": "Recorded reference query latency",
+    "context": "A single documented run on a 14-page PDF with 25 chunks; not a throughput benchmark.",
+    "problem": "Answer questions across heterogeneous documents while retaining source evidence, rather than relying on a model’s internal knowledge.",
+    "decisions": [
+      "Page-aware document chunking and source mapping preserve citations.",
+      "Dense and lexical retrieval are combined through normalized weighted scoring.",
+      "Reranking and evidence filtering precede generation; the hosted language model is not the retrieval authority."
+    ],
+    "evidence": [
+      [
+        "Reference document",
+        "14 pages / 25 chunks"
+      ],
+      [
+        "Reference query latency",
+        "4.164 s"
+      ],
+      [
+        "Cross-encoder reranking",
+        "2.523 s"
+      ],
+      [
+        "Total tokens",
+        "1,429"
+      ]
+    ],
+    "limits": "A single development run does not establish general retrieval quality or latency. Hosted LLM inference is an external dependency.",
+    "source": "https://github.com/mahmmooudian/adaptive-document-intelligence-rag"
   },
   {
     "slug": "med-agcnet-v2",
@@ -171,46 +177,47 @@
     "source": "https://github.com/mahmmooudian/Med-AGCNet-V2"
   },
   {
-    "slug": "med-agcnet",
-    "name": "Med-AGCNet",
-    "category": "Research & ML",
-    "label": "Adaptive global context learning",
-    "summary": "A custom CNN combining local, large receptive-field and global representations using learned feature fusion.",
+    "slug": "careerpilot-ai",
+    "name": "CareerPilot AI",
+    "category": "Products & Data",
+    "label": "Explainable job intelligence",
+    "summary": "Local-first resume processing, explainable ranking, opportunity management and human-reviewed drafting.",
     "stack": [
-      "PyTorch",
-      "CNN",
-      "Grad-CAM",
-      "PneumoniaMNIST"
+      "Python",
+      "FastAPI",
+      "Pydantic",
+      "SQLite",
+      "HTTPX"
     ],
-    "metric": "0.9758",
-    "metricLabel": "Recorded test ROC-AUC",
-    "context": "Historical benchmark experiment on PneumoniaMNIST, not evidence of clinical diagnostic suitability.",
-    "problem": "Explore multi-scale and global context for image classification while enabling interpretable research evaluation.",
+    "metric": "178",
+    "metricLabel": "Recorded tests per Python version",
+    "context": "Recorded CI results on Python 3.10 and 3.11; a TestClient deprecation warning was noted.",
+    "problem": "Organize job-search information and candidate evidence while retaining user control over external AI processing and final applications.",
     "decisions": [
-      "Combine complementary feature branches instead of relying on a single receptive field.",
-      "Evaluate classification thresholds and compare baselines and ablations.",
-      "Use Grad-CAM as an exploratory explanation, not proof of causal reasoning."
+      "Local-first state and explicit consent for external AI processing.",
+      "Deterministic ranking with an explainable candidate evidence layer.",
+      "No automatic submission mechanism; user retains final action authority."
     ],
     "evidence": [
       [
-        "Test accuracy",
-        "92.47%"
+        "CI tests (Python 3.10)",
+        "178 passed"
       ],
       [
-        "Balanced accuracy",
-        "90.98%"
+        "CI tests (Python 3.11)",
+        "178 passed"
       ],
       [
-        "Weighted F1",
-        "92.38%"
+        "Documented API operations",
+        "21"
       ],
       [
-        "ROC-AUC",
-        "0.9758"
+        "Local release",
+        "v1.0.0-local"
       ]
     ],
-    "limits": "Research experiment on a specific dataset and configuration; no clinical deployment or independent clinical validation.",
-    "source": "https://github.com/mahmmooudian/Med-AGCNet"
+    "limits": "Ranking quality is not independently established at production scale. The system does not automatically apply to jobs.",
+    "source": "https://github.com/mahmmooudian/careerpilot-ai"
   },
   {
     "slug": "water-network-ai-analyzer",
@@ -257,47 +264,89 @@
     "source": "https://github.com/mahmmooudian/water-network-ai-analyzer"
   },
   {
-    "slug": "careerpilot-ai",
-    "name": "CareerPilot AI",
-    "category": "Products & Data",
-    "label": "Explainable job intelligence",
-    "summary": "Local-first resume processing, explainable ranking, opportunity management and human-reviewed drafting.",
+    "slug": "persian-document-intelligence",
+    "name": "Persian Document Intelligence",
+    "category": "AI Systems",
+    "label": "Evidence-preserving NLP",
+    "summary": "Deterministic Persian extraction, cross-document entity resolution and relational intelligence.",
     "stack": [
       "Python",
-      "FastAPI",
-      "Pydantic",
+      "PyMuPDF",
       "SQLite",
-      "HTTPX"
+      "Beautiful Soup",
+      "Streamlit"
     ],
-    "metric": "178",
-    "metricLabel": "Recorded tests per Python version",
-    "context": "Recorded CI results on Python 3.10 and 3.11; a TestClient deprecation warning was noted.",
-    "problem": "Organize job-search information and candidate evidence while retaining user control over external AI processing and final applications.",
+    "metric": "359",
+    "metricLabel": "Recorded raw entity mentions",
+    "context": "20-document reference corpus; 19 successfully processed, one partial. Counts are not extraction precision or recall.",
+    "problem": "Convert heterogeneous Persian corporate documents into structured, traceable observations without destroying original evidence.",
     "decisions": [
-      "Local-first state and explicit consent for external AI processing.",
-      "Deterministic ranking with an explainable candidate evidence layer.",
-      "No automatic submission mechanism; user retains final action authority."
+      "Separate raw observations from resolved canonical identities.",
+      "Normalize Persian text with source-span mapping and deterministic identifiers.",
+      "Reconstruct SQLite from versioned raw artifacts rather than overwriting evidence."
     ],
     "evidence": [
       [
-        "CI tests (Python 3.10)",
-        "178 passed"
+        "Reference corpus",
+        "20 documents"
       ],
       [
-        "CI tests (Python 3.11)",
-        "178 passed"
+        "Raw entities / relations",
+        "359 / 114"
       ],
       [
-        "Documented API operations",
-        "21"
+        "Canonical entities / relations",
+        "66 / 56"
       ],
       [
-        "Local release",
-        "v1.0.0-local"
+        "Historical local tests",
+        "120 passed"
       ]
     ],
-    "limits": "Ranking quality is not independently established at production scale. The system does not automatically apply to jobs.",
-    "source": "https://github.com/mahmmooudian/careerpilot-ai"
+    "limits": "No OCR or independent corpus-wide precision/recall evaluation. Historical test results are not a guarantee of current CI success. Source material must be authorized.",
+    "source": "https://github.com/mahmmooudian/persian-document-intelligence"
+  },
+  {
+    "slug": "med-agcnet",
+    "name": "Med-AGCNet",
+    "category": "Research & ML",
+    "label": "Adaptive global context learning",
+    "summary": "A custom CNN combining local, large receptive-field and global representations using learned feature fusion.",
+    "stack": [
+      "PyTorch",
+      "CNN",
+      "Grad-CAM",
+      "PneumoniaMNIST"
+    ],
+    "metric": "0.9758",
+    "metricLabel": "Recorded test ROC-AUC",
+    "context": "Historical benchmark experiment on PneumoniaMNIST, not evidence of clinical diagnostic suitability.",
+    "problem": "Explore multi-scale and global context for image classification while enabling interpretable research evaluation.",
+    "decisions": [
+      "Combine complementary feature branches instead of relying on a single receptive field.",
+      "Evaluate classification thresholds and compare baselines and ablations.",
+      "Use Grad-CAM as an exploratory explanation, not proof of causal reasoning."
+    ],
+    "evidence": [
+      [
+        "Test accuracy",
+        "92.47%"
+      ],
+      [
+        "Balanced accuracy",
+        "90.98%"
+      ],
+      [
+        "Weighted F1",
+        "92.38%"
+      ],
+      [
+        "ROC-AUC",
+        "0.9758"
+      ]
+    ],
+    "limits": "Research experiment on a specific dataset and configuration; no clinical deployment or independent clinical validation.",
+    "source": "https://github.com/mahmmooudian/Med-AGCNet"
   },
   {
     "slug": "ai-model-performance-dashboard",

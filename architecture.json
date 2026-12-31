@@ -2861,5 +2861,293 @@
       ],
       "direction": "TB"
     }
+  ],
+  "type2-uncertainty-lab": [
+    {
+      "title": "Chronological evaluation and matched fuzzy comparators",
+      "description": "Each fold keeps selection and calibration separate from test scoring. Nine test blocks span three recorded datasets; perturbations affect inputs only.",
+      "sources": [
+        "docs/V2_METHODOLOGY.md",
+        "docs/V2_VALIDATION.md",
+        "fuzzy_lab/field_study.py",
+        "fuzzy_lab/timeseries.py"
+      ],
+      "nodes": [
+        {
+          "id": "data",
+          "label": "Three recorded UCI series",
+          "group": "Input"
+        },
+        {
+          "id": "split",
+          "label": "Chronological train / validation / calibration / test",
+          "group": "Decision"
+        },
+        {
+          "id": "train",
+          "label": "Train block: lag windows and normalization",
+          "group": "Processing"
+        },
+        {
+          "id": "augment",
+          "label": "Clean + Gaussian / uniform augmentation",
+          "group": "Processing"
+        },
+        {
+          "id": "fit",
+          "label": "Ridge TSK and matched baseline fitting",
+          "group": "Processing"
+        },
+        {
+          "id": "valid",
+          "label": "Validation: choose fixed width and causal gate",
+          "group": "Decision"
+        },
+        {
+          "id": "cal",
+          "label": "Calibration: interval expansion",
+          "group": "Processing"
+        },
+        {
+          "id": "test",
+          "label": "Test block: clean and controlled perturbations",
+          "group": "Input"
+        },
+        {
+          "id": "infer",
+          "label": "Seven frozen comparators",
+          "group": "Processing"
+        },
+        {
+          "id": "score",
+          "label": "RMSE / MAE / coverage / interval score",
+          "group": "Output"
+        },
+        {
+          "id": "paired",
+          "label": "Paired differences by noise and fold",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "data",
+          "to": "split",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "split",
+          "to": "train",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "train",
+          "to": "augment",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "augment",
+          "to": "fit",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "split",
+          "to": "valid",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "fit",
+          "to": "valid",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "split",
+          "to": "cal",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "valid",
+          "to": "cal",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "split",
+          "to": "test",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "fit",
+          "to": "infer",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "valid",
+          "to": "infer",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "cal",
+          "to": "infer",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "test",
+          "to": "infer",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "infer",
+          "to": "score",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "score",
+          "to": "paired",
+          "label": "",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    },
+    {
+      "title": "Membership envelope, type reduction and interactive evidence",
+      "description": "Gaussian lower and upper membership bounds define an interval Type-2 footprint. GT2 alpha cuts and independent numerical checks are separate research paths.",
+      "sources": [
+        "fuzzy_lab/model.py",
+        "fuzzy_lab/reduction.py",
+        "fuzzy_lab/gt2.py",
+        "docs/V2_API.md",
+        "docs/V2_METHODOLOGY.md"
+      ],
+      "nodes": [
+        {
+          "id": "x",
+          "label": "Normalized synthetic input",
+          "group": "Input"
+        },
+        {
+          "id": "width",
+          "label": "Uncertainty width",
+          "group": "Input"
+        },
+        {
+          "id": "bounds",
+          "label": "Exact Gaussian membership envelope",
+          "group": "Processing"
+        },
+        {
+          "id": "rules",
+          "label": "Lower and upper rule firing",
+          "group": "Processing"
+        },
+        {
+          "id": "km",
+          "label": "KM / EKM interval reduction",
+          "group": "Processing"
+        },
+        {
+          "id": "alpha",
+          "label": "Convex GT2 alpha cuts",
+          "group": "Processing"
+        },
+        {
+          "id": "quad",
+          "label": "Layer-cake quadrature centroid",
+          "group": "Processing"
+        },
+        {
+          "id": "end",
+          "label": "Lower / upper output and midpoint",
+          "group": "Output"
+        },
+        {
+          "id": "oracle",
+          "label": "Independent numerical verification",
+          "group": "Decision"
+        },
+        {
+          "id": "api",
+          "label": "Local FastAPI / public Gradio explorer",
+          "group": "Output"
+        }
+      ],
+      "edges": [
+        {
+          "from": "x",
+          "to": "bounds",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "width",
+          "to": "bounds",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "bounds",
+          "to": "rules",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "rules",
+          "to": "km",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "rules",
+          "to": "alpha",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "alpha",
+          "to": "quad",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "km",
+          "to": "end",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "quad",
+          "to": "end",
+          "label": "",
+          "optional": false
+        },
+        {
+          "from": "oracle",
+          "to": "end",
+          "label": "Verification",
+          "optional": false
+        },
+        {
+          "from": "end",
+          "to": "api",
+          "label": "",
+          "optional": false
+        }
+      ],
+      "direction": "TB"
+    }
   ]
 }

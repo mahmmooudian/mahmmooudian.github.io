@@ -17,8 +17,8 @@ class Document(HTMLParser):
 class PortfolioTest(unittest.TestCase):
     def test_complete_project_set(self):
         projects=json.loads((ROOT/'projects.json').read_text(encoding='utf-8'))
-        self.assertEqual(len(projects),8)
-        self.assertEqual(len({p['slug'] for p in projects}),8)
+        self.assertEqual(len(projects),9)
+        self.assertEqual(len({p['slug'] for p in projects}),9)
         for p in projects:
             self.assertTrue(p['evidence'] and p['limits'])
             self.assertTrue((ROOT/'projects'/f"{p['slug']}.html").is_file())
@@ -42,33 +42,26 @@ class PortfolioTest(unittest.TestCase):
                     self.assertTrue(path.is_file())
                     self.assertGreater(path.stat().st_size,100)
                 self.assertIn(view['title'].replace('&','&amp;'),(ROOT/'projects'/f'{slug}.html').read_text(encoding='utf-8'))
-    def test_identity_and_avatar(self):
+    def test_identity_public_cv_and_live_space(self):
         home=(ROOT/'index.html').read_text(encoding='utf-8')
         self.assertIn('Amir Mohammad<br>Mahmoudian',home)
+        self.assertIn('https://huggingface.co/spaces/Mahmmooudian/type2-uncertainty-lab',home)
+        self.assertIn('id="project-search"',home)
+        self.assertIn('class="sidebar"',home)
+        self.assertIn('assets/documents/Amir_Mohammad_Mahmoudian_CV.pdf',home)
+        self.assertTrue((ROOT/'assets/documents/Amir_Mohammad_Mahmoudian_CV.pdf').read_bytes().startswith(b'%PDF'))
         for path in [ROOT/'index.html',*(ROOT/'projects').glob('*.html')]:
-            self.assertNotIn('Amir Mahmoudian',path.read_text(encoding='utf-8'))
             self.assertIn('Amir Mohammad Mahmoudian',path.read_text(encoding='utf-8'))
-        self.assertEqual(home.count('class="avatar-portrait"'),1)
-        self.assertNotIn('avatar-arm',home)
-        self.assertIn('class="avatar-motion"',home)
-        css=(ROOT/'assets/css/styles.css').read_text(encoding='utf-8')
-        self.assertNotIn('clip-path',css)
-    def test_deformation_topology(self):
-        # For every sampled point, the horizontal transform stays monotonic
-        # and the full face region + wrist are fixed for both wave extremes.
-        def smooth(a,b,x):
-            v=max(0,min(1,(x-a)/(b-a)))
-            return v*v*(3-2*v)
-        def move(x,y,w):
-            return x+.028*w*smooth(.045,.14,x)*(1-smooth(.25,.343,x))*(1-smooth(.27,.57,y))
-        for w in (-1,1):
-            for y in [i/64 for i in range(65)]:
-                row=[move(i/128,y,w) for i in range(129)]
-                self.assertTrue(all(a<b for a,b in zip(row,row[1:])))
-                for x in (.35,.5,.75,1):
-                    self.assertEqual(move(x,y,w),x)
-                if y>=.57:
-                    self.assertEqual(row,[i/128 for i in range(129)])
+        self.assertIn('5,103',(ROOT/'projects/type2-uncertainty-lab.html').read_text(encoding='utf-8'))
+    def test_search_index_and_sitemap(self):
+        import xml.etree.ElementTree as ET
+        home=(ROOT/'index.html').read_text(encoding='utf-8')
+        ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+        urls=[e.text for e in ET.parse(ROOT/'sitemap.xml').findall('.//s:loc',ns)]
+        self.assertEqual(len(urls),10)
+        self.assertIn('https://mahmmooudian.github.io/projects/type2-uncertainty-lab.html',urls)
+        self.assertEqual(home.count('data-search='),9)
+        self.assertIn('Sitemap:',(ROOT/'robots.txt').read_text())
     def test_internal_paths_and_heading(self):
         for path in [ROOT/'index.html',*(ROOT/'projects').glob('*.html')]:
             with self.subTest(page=path.name):
