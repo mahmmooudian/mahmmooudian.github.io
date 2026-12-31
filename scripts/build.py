@@ -35,7 +35,7 @@ def ico(name):
 def logo():
     return '<svg class="logo" viewBox="0 0 64 52" aria-hidden="true"><path d="M2 48 24 4h8L54 48H42l-5-11H17l-5 11zM21 28h12L27 15z" fill="#ecf8ff"/><path d="M33 4 45 25 58 4h5v44H51V23l-6 10L33 15z" fill="#25d9c4"/></svg>'
 def head(title,description,prefix='',canonical=''):
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b1018"><meta name="description" content="{esc(description)}"><meta name="author" content="{NAME}"><link rel="canonical" href="{URL}{esc(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{URL}{esc(canonical)}"><meta property="og:image" content="{URL}assets/images/amir-welcome.webp"><meta name="twitter:card" content="summary"><title>{esc(title)}</title><link rel="icon" href="{prefix}assets/favicon.svg"><link rel="stylesheet" href="{prefix}assets/css/styles.css"><script src="{prefix}assets/js/main.js" defer></script></head>'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b1018"><meta name="description" content="{esc(description)}"><meta name="author" content="{NAME}"><link rel="canonical" href="{URL}{esc(canonical)}"><meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{URL}{esc(canonical)}"><meta property="og:image" content="{URL}assets/images/amir-welcome.webp"><meta name="twitter:card" content="summary"><title>{esc(title)}</title><link rel="icon" href="{prefix}assets/favicon.svg?v=3.0.1"><link rel="stylesheet" href="{prefix}assets/css/styles.css?v=3.0.1"><script src="{prefix}assets/js/main.js?v=3.0.1" defer></script></head>'''
 def header(prefix='',section='overview'):
     sections=[('overview','Overview','home'),('work','Projects','projects'),('research','Research','research'),('expertise','Technical stack','code'),('experience','Experience','person'),('cv','Resume','cv'),('contact','Contact','mail')]
     links=''.join(f'<a href="{prefix}index.html#{key}" data-section="{key}"'+(' class="nav-active" aria-current="location"' if key==section else '')+f'>{ico(icon)}<span>{label}</span></a>' for key,label,icon in sections)
@@ -108,7 +108,7 @@ home=head(f'{NAME} — AI Engineer & Applied Researcher',description)+header()+f
 </main>'''+footer()
 schema={"@context":"https://schema.org","@type":"Person","name":NAME,"jobTitle":"AI Engineer & Applied Researcher","url":URL,"sameAs":["https://github.com/mahmmooudian",HF,"https://www.linkedin.com/in/amirmohmmadmahmoudian/"],"knowsAbout":["AI Engineering","RAG","AI agents","Machine Learning","Computer Vision","Systems Theory"]}
 home=home.replace('</head>','<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False)+'</script></head>')
-(ROOT/'index.html').write_text(home,encoding='utf-8')
+(ROOT/'index.html').write_text(home+'\n',encoding='utf-8')
 for p in PROJECTS:
     prefix='../'
     evidence=''.join(f'<tr><th scope="row">{esc(k)}</th><td>{esc(v)}</td></tr>' for k,v in p['evidence'])
