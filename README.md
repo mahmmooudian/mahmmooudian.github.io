@@ -1,48 +1,55 @@
-# Amir Mohammad Mahmoudian — AI Engineering Portfolio
+# Amir Mohammad Mahmoudian — AI Engineering Dashboard
 
-A responsive static portfolio with eight public engineering case studies, recorded project evidence, implementation-specific diagrams, and a centered illustrated greeting.
+An accessible, responsive static engineering portfolio with nine individually documented case studies, 18 implementation-grounded architectural views, a public downloadable CV and an interactive Hugging Face Space.
 
-## Files and architecture
+- **Live portfolio:** https://mahmmooudian.github.io/
+- **Live Type-2 research workbench:** https://huggingface.co/spaces/Mahmmooudian/type2-uncertainty-lab
+- **Design:** dark dashboard, persistent desktop workspace rail, collapsible mobile navigation, filterable and searchable project cards, code-native diagrams, research and career sections.
 
-- `projects.json`: reviewed case-study text, recorded metrics and limitations.
-- `architecture.json`: explicit nodes, directed edges, source references and view scopes for 16 logical diagrams.
-- `scripts/architecture_data.py`: curated diagram source data.
-- `scripts/build_diagrams.py`: Graphviz PNG and editable DOT renderer.
-- `scripts/build.py`: Python standard-library static HTML generator.
-- `index.html`, `projects/*.html`: ready-to-serve pages.
-- `assets/diagrams/`: checked-in high-resolution diagrams and DOT files.
-- `assets/css/styles.css`: responsive visual design.
-- `assets/js/main.js`: navigation and category filtering.
-- `assets/js/avatar-wave.js`: optional continuous, textured WebGL mesh deformation for the greeting.
-- `assets/images/amir-welcome.webp`: a single intact AI-generated portrait based on the owner-provided image.
-- `tests/`: static integrity checks and Playwright browser smoke checks.
+## Architecture
 
-No Node, remote runtime dependency, tracking or build server is required to serve the published files. The avatar is a 3D-style image with a continuous 2D mesh deformation, **not a rigged 3D model**. No hand image is cut away or independently overlaid. Reduced motion, unavailable WebGL and renderer failure retain the original portrait.
+| Path | Responsibility |
+| --- | --- |
+| `projects.json` | Reviewed project text, metrics, scope and limitations |
+| `architecture.json` | Explicit nodes, edges, implementation references and scoped architecture data |
+| `scripts/architecture_data.py` | Curated architecture definitions |
+| `scripts/build_diagrams.py` | Graphviz PNG and editable DOT renderer |
+| `scripts/build.py` | Python standard-library static site generator, including SEO sitemap |
+| `index.html`, `projects/*.html` | Ready-to-serve generated pages; existing case study URLs preserved |
+| `assets/css/styles.css` | Responsive design, accessibility focus, reduced-motion support |
+| `assets/js/main.js` | Navigation, section highlighting, project filters, search and keyboard shortcut |
+| `assets/documents/` | Privacy-safe public CV PDF |
+| `tests/` | Static integrity and Chromium desktop/tablet/mobile smoke tests |
 
-## Build and preview
+No build server, Node runtime, analytics trackers, external fonts or API keys are needed at runtime. Charts on project cards are scoped illustrative workflows; the Type-2 Gaussian FOU SVG is computed analytically. Full case study diagrams contain source references and are not exhaustive call graphs. Project metrics are recorded evidence, not live service telemetry. Medical imaging is research only; Type-2 membership is not universally superior over strong robust baselines.
 
-```bash
+## Reproduce locally
+
+```sh
 python scripts/build.py
 python -m unittest discover -s tests
+node --check assets/js/main.js
 python -m http.server 8000
 ```
 
-Open http://localhost:8000. The already-built pages can also be opened directly. Graphviz is required only for regenerating diagrams, not for displaying the website.
+Open http://localhost:8000. In a Chromium-capable environment, install Playwright and run:
 
-To update diagrams, edit `scripts/architecture_data.py`, then run:
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/browser_smoke.py
+```
 
-```bash
+Graphviz is needed only to regenerate the checked-in full-resolution architecture diagrams.
+
+```sh
 python scripts/architecture_data.py
 python scripts/build_diagrams.py
 python scripts/build.py
 ```
 
-The diagrams are source-grounded logical views, not exhaustive call graphs. Each page includes explicit scope, a connection list, relevant source links, and a full-resolution image. Dashed edges represent optional or conditional paths.
+## Validation and publication
 
-## Deployment
+GitHub Actions validates reproducible generated pages, static link targets, project/diagram counts and browser interaction at desktop, tablet and phone sizes. The website remains on GitHub Pages at its existing URL. The prior version is preserved in Git history, and the old portrait assets remain in the repository but are not downloaded by the dashboard.
 
-Preview this version locally, create a dedicated branch in the existing portfolio repository, and copy the archive contents into the repository root. Review the diff, run the GitHub Actions checks, and merge after validation. Keep the existing GitHub Pages publishing configuration. Do not replace the repository's Git history or unrelated files. No proprietary SnappMarket source code or data is published; no hiring-assessment framing is included.
-
-## Quality and ownership
-
-Recorded evidence and results remain subject to the corresponding repository's documented limitations. Medical imaging results are research-only, not clinical validation. Public repository links identify implementation references; modified repositories can require diagram updates. No new source-code license has been added.
+The public CV intentionally excludes the private phone number. Public repository links identify implementation sources; updated repositories can require diagram revisions. No new code license or unsupported research claim is asserted.

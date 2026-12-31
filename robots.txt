@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mahmmooudian.github.io/sitemap.xml
