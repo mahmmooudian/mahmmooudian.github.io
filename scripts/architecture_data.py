@@ -541,5 +541,59 @@ train>metric
 alerts>metric
 metric>report
 """)]
+A["type2-uncertainty-lab"]=[
+graph("Chronological evaluation and matched fuzzy comparators","Each fold keeps selection and calibration separate from test scoring. Nine test blocks span three recorded datasets; perturbations affect inputs only.",["docs/V2_METHODOLOGY.md","docs/V2_VALIDATION.md","fuzzy_lab/field_study.py","fuzzy_lab/timeseries.py"],"""
+data|Three recorded UCI series|Input
+split|Chronological train / validation / calibration / test|Decision
+train|Train block: lag windows and normalization|Processing
+augment|Clean + Gaussian / uniform augmentation|Processing
+fit|Ridge TSK and matched baseline fitting|Processing
+valid|Validation: choose fixed width and causal gate|Decision
+cal|Calibration: interval expansion|Processing
+test|Test block: clean and controlled perturbations|Input
+infer|Seven frozen comparators|Processing
+score|RMSE / MAE / coverage / interval score|Output
+paired|Paired differences by noise and fold|Output
+""","""
+data>split
+split>train
+train>augment
+augment>fit
+split>valid
+fit>valid
+split>cal
+valid>cal
+split>test
+fit>infer
+valid>infer
+cal>infer
+test>infer
+infer>score
+score>paired
+"""),
+graph("Membership envelope, type reduction and interactive evidence","Gaussian lower and upper membership bounds define an interval Type-2 footprint. GT2 alpha cuts and independent numerical checks are separate research paths.",["fuzzy_lab/model.py","fuzzy_lab/reduction.py","fuzzy_lab/gt2.py","docs/V2_API.md","docs/V2_METHODOLOGY.md"],"""
+x|Normalized synthetic input|Input
+width|Uncertainty width|Input
+bounds|Exact Gaussian membership envelope|Processing
+rules|Lower and upper rule firing|Processing
+km|KM / EKM interval reduction|Processing
+alpha|Convex GT2 alpha cuts|Processing
+quad|Layer-cake quadrature centroid|Processing
+end|Lower / upper output and midpoint|Output
+oracle|Independent numerical verification|Decision
+api|Local FastAPI / public Gradio explorer|Output
+""","""
+x>bounds
+width>bounds
+bounds>rules
+rules>km
+rules>alpha
+alpha>quad
+km>end
+quad>end
+oracle>end|Verification
+end>api
+""")]
+
 if __name__=="__main__":
     (ROOT/"architecture.json").write_text(json.dumps(A,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
