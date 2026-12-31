@@ -61,7 +61,7 @@ def fou_plot():
         lo.append(pt(x,math.exp(-.5*((d+o)/(.25*(1-.35/2)))**2)))
         hi.append(pt(x,math.exp(-.5*(max(0,d-o)/(.25*(1+.35/2)))**2)))
     polygon=' '.join(hi+lo[::-1])
-    return f'''<svg class="fou-chart" viewBox="0 0 224 216" role="img" aria-label="Computed Gaussian footprint of uncertainty, width 0.35"><g stroke="#263a48" stroke-width="1"><path d="M29 35v145h174M29 108h174M29 35h174M116 35v145"/></g><polygon points="{polygon}" fill="#8b7cec" fill-opacity=".25"/><polyline points="{' '.join(hi)}" fill="none" stroke="#b5a6ff" stroke-width="2.5"/><polyline points="{' '.join(lo)}" fill="none" stroke="#53d4c8" stroke-width="2.5"/><g fill="#b1c4d3" font-size="10"><text x="12" y="39">1</text><text x="12" y="112">.5</text><text x="15" y="183">0</text><text x="29" y="195">0</text><text x="196" y="195">1</text><text x="72" y="210">Normalized input</text><text x="38" y="20">FOU · width 0.35</text></g></svg>'''
+    return f'''<svg class="fou-chart" viewBox="0 0 224 216" role="img" aria-label="Computed Gaussian footprint of uncertainty, width 0.35"><g stroke="#263a48" stroke-width="1" fill="none"><path d="M29 35v145h174M29 108h174M29 35h174M116 35v145"/></g><polygon points="{polygon}" fill="#8b7cec" fill-opacity=".25"/><polyline points="{' '.join(hi)}" fill="none" stroke="#b5a6ff" stroke-width="2.5"/><polyline points="{' '.join(lo)}" fill="none" stroke="#53d4c8" stroke-width="2.5"/><g fill="#b1c4d3" font-size="10"><text x="12" y="39">1</text><text x="12" y="112">.5</text><text x="15" y="183">0</text><text x="29" y="195">0</text><text x="196" y="195">1</text><text x="72" y="210">Normalized input</text><text x="38" y="20">FOU · width 0.35</text></g></svg>'''
 FLOWS={'controlled-order-agent': ['Planner proposal','Independent policy','Human approval / recheck','Authorized action + audit'],
 'adaptive-document-intelligence-rag':['Document chunks','Dense + BM25 retrieval','Cross-encoder rerank','Cited answer'],
 'med-agcnet-v2':['64×64 input image','Three context branches','Interaction-aware fusion','Class logits'],
@@ -108,7 +108,7 @@ home=head(f'{NAME} — AI Engineer & Applied Researcher',description)+header()+f
 </main>'''+footer()
 schema={"@context":"https://schema.org","@type":"Person","name":NAME,"jobTitle":"AI Engineer & Applied Researcher","url":URL,"sameAs":["https://github.com/mahmmooudian",HF,"https://www.linkedin.com/in/amirmohmmadmahmoudian/"],"knowsAbout":["AI Engineering","RAG","AI agents","Machine Learning","Computer Vision","Systems Theory"]}
 home=home.replace('</head>','<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False)+'</script></head>')
-(ROOT/'index.html').write_text(home,encoding='utf-8')
+(ROOT/'index.html').write_text(home+'\n',encoding='utf-8')
 for p in PROJECTS:
     prefix='../'
     evidence=''.join(f'<tr><th scope="row">{esc(k)}</th><td>{esc(v)}</td></tr>' for k,v in p['evidence'])
